@@ -1,0 +1,47 @@
+/* jichangcom.click V2.0 Design Tokens — 国际化专业编辑部 + 精密数据排版 */
+:root {
+  /* Unified Light Palette */
+  --page-bg: #f3f6fa;
+  --surface: #ffffff;
+  --surface-secondary: #f8fafd;
+  --surface-tint: #eef4fc;
+
+  /* Typography Ink */
+  --text-primary: #19314d;
+  --text-secondary: #64748b;
+  --muted: #8a9aaf;
+
+  /* Brand Primary & Semantic */
+  --primary: #3478db;
+  --primary-hover: #245fbd;
+  --primary-soft: rgba(52, 120, 219, 0.09);
+  --success: #239b79;
+  --success-soft: rgba(35, 155, 121, 0.1);
+  --warning: #c87d20;
+  --warning-soft: rgba(200, 125, 32, 0.1);
+
+  /* Borders */
+  --border: #dfe7f0;
+  --border-strong: #c8d5e4;
+  --border-primary: rgba(52, 120, 219, 0.36);
+
+  /* Typography */
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+
+  /* Radii (10px - 20px unified scale) */
+  --radius-tag: 10px;
+  --radius-btn: 10px;
+  --radius-card: 16px;
+  --radius-container: 20px;
+
+  /* Shadows (light & restrained) */
+  --shadow-xs: 0 1px 2px rgba(25, 49, 77, 0.04);
+  --shadow-sm: 0 3px 10px rgba(25, 49, 77, 0.05);
+  --shadow-md: 0 8px 24px rgba(25, 49, 77, 0.07);
+
+  /* Layout Dimensions */
+  --header-height: 64px;
+  --sidebar-width: 244px;
+  --main-max-width: 1180px;
+}

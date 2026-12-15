@@ -1,0 +1,109 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/layout/Breadcrumb.astro';
+import { getCollection } from 'astro:content';
+import { SEO_KEYWORDS } from '@/data/seo-keywords';
+
+const seo = SEO_KEYWORDS.find((k) => k.url === '/blog/')!;
+const posts = (await getCollection('blog')).sort((a, b) =>
+  b.data.updatedDate.localeCompare(a.data.updatedDate)
+);
+
+const categories = [
+  '全部',
+  '核心机场推荐',
+  '品牌深度评测',
+  '套餐与价格',
+  '线路与网络知识',
+  '购买与风险',
+  '客户端教程',
+];
+---
+
+<BaseLayout title={seo.title} description={seo.description} canonical="/blog/">
+  <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '专栏文章' }]} />
+  <span class="section-kicker">EDITORIAL MATRIX // {posts.length} ARTICLES</span>
+  <h1 class="page-h1">{seo.h1}</h1>
+  <p class="page-lead">
+    已发布 {posts.length} 篇独立搜索意图文章，覆盖机场推荐逻辑、12 家品牌深度评测、套餐成本核算、IPLC/IEPL/BGP 线路原理、购买避坑与全平台客户端配置教程。
+  </p>
+
+  <div class="cat-bar" id="blog-cat-bar">
+    {categories.map((cat, idx) => (
+      <button type="button" class={`c-pill ${idx === 0 ? 'is-active' : ''}`} data-cat={cat}>
+        {cat}
+      </button>
+    ))}
+  </div>
+
+  <section class="section-block">
+    <div class="posts-grid" id="posts-grid">
+      {posts.map((post) => (
+        <article class="card post-card" data-cat={post.data.category}>
+          <div>
+            <div class="post-meta">
+              <span class="badge badge-thirdparty">{post.data.category}</span>
+              <span class="mono post-date">{post.data.updatedDate}</span>
+            </div>
+            <h2>
+              <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+            </h2>
+            <p class="post-desc">{post.data.description}</p>
+          </div>
+          <div class="post-foot">
+            <span class="mono kw-tag">关键词：{post.data.primaryKeyword}</span>
+            <a href={`/blog/${post.id}/`} class="read-link">阅读全文 →</a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-h1 { margin: 4px 0 10px; font-size: clamp(1.5rem, 2.5vw, 2.05rem); font-weight: 800; color: var(--text-primary); }
+  .page-lead { margin: 0 0 18px; max-width: 76ch; color: var(--text-secondary); font-size: 0.95rem; }
+  .cat-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+  .c-pill {
+    padding: 6px 13px;
+    border-radius: var(--radius-tag);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .c-pill.is-active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .posts-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 960px) { .posts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .posts-grid { grid-template-columns: 1fr; } }
+
+  .post-card { padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+  .post-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .post-date { font-size: 0.74rem; color: var(--muted); }
+  .post-card h2 { margin: 0 0 6px; font-size: 1.02rem; line-height: 1.4; }
+  .post-card h2 a { color: var(--text-primary); }
+  .post-card h2 a:hover { color: var(--primary); }
+  .post-desc { margin: 0; font-size: 0.84rem; color: var(--text-secondary); line-height: 1.58; }
+  .post-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 0.78rem; }
+  .kw-tag { color: var(--muted); font-size: 0.73rem; }
+  .read-link { font-weight: 700; white-space: nowrap; }
+</style>
+
+<script>
+  const pills = document.querySelectorAll<HTMLButtonElement>('#blog-cat-bar .c-pill');
+  const cards = document.querySelectorAll<HTMLElement>('#posts-grid .post-card');
+
+  pills.forEach((p) => {
+    p.addEventListener('click', () => {
+      pills.forEach((x) => x.classList.remove('is-active'));
+      p.classList.add('is-active');
+      const cat = p.dataset.cat;
+      cards.forEach((c) => {
+        c.style.display = cat === '全部' || c.dataset.cat === cat ? 'flex' : 'none';
+      });
+    });
+  });
+</script>

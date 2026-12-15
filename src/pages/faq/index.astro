@@ -1,0 +1,122 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/layout/Breadcrumb.astro';
+import { SEO_KEYWORDS } from '@/data/seo-keywords';
+
+const seo = SEO_KEYWORDS.find((k) => k.url === '/faq/')!;
+
+const faqs = [
+  {
+    id: 'brand-faq',
+    cat: '品牌问题',
+    q: 'jichangcom.click 的机场排行榜是按实测速度排序的吗？',
+    a: '不是。本站明确披露：边缘节点（EdgeNova）是全站唯一重点主推品牌，12 家收录品牌按指定展示顺序排列。商业主推顺序不等于经过独立第三方统一测速验证的客观性能排名；在未获取官方公开实测数据时，本站绝不编造测速跑分或可用率百分比。',
+  },
+  {
+    id: 'package-faq',
+    cat: '套餐问题',
+    q: '为什么品牌档案里部分套餐价格和节点数量标注为“暂待核实”？',
+    a: '经核验，12 家机场的指定注册入口均为客户端渲染的线路检测门户，未在未登录静态页面披露实时价格表与节点清单。按照本站资料核验规范，不允许将未经证实的第三方宣传直接写成官方确认，因此统一标注为“暂待核实”。',
+  },
+  {
+    id: 'brand-faq-2',
+    cat: '品牌问题',
+    q: '边缘节点 EdgeNova 与光年梯的官方指定注册链接是什么？',
+    a: '边缘节点（EdgeNova）在本站的指定注册入口为 https://cristyc.edgenovaaff.cc/#/register?code=WWiIvxL9，光年梯最新指定入口为 https://gnt001.gntvipaff.cc/#/?code=MGibKzrz。所有品牌 CTA 均从统一数据库读取，原样保留参数。',
+  },
+  {
+    id: 'package-faq-2',
+    cat: '套餐问题',
+    q: '什么是机场流量倍率？1x 和 2x 有什么区别？',
+    a: '流量倍率是指节点消耗账户流量的折算系数。使用 1x 节点下载 1GB 文件消耗 1GB 套餐流量；若使用 2x 倍率节点下载 1GB 文件，后台将扣除 2GB 套餐流量。选购时请用“套餐流量 ÷ 主力节点倍率”核算真实可用额度。',
+  },
+  {
+    id: 'package-faq-3',
+    cat: '套餐问题',
+    q: '新手第一次买机场，建议买月付还是年付？',
+    a: '强烈建议首单先买月付或最短周期档位。不同地区的电信、联通、移动宽带与同一家机场的路由匹配度差异很大，先通过 1 个月的晚高峰（20:00–23:00）实测验证稳定性，再决定是否续费更稳妥。',
+  },
+  {
+    id: 'client-faq',
+    cat: '客户端问题',
+    q: '为什么客户端导入订阅失败或所有节点都显示超时？',
+    a: '常见原因有四点：1）设备系统时间与标准时间误差超过 60 秒（会导致 TLS/VMess 握手失败）；2）订阅链接复制不完整或已在面板重置；3）电脑/手机同时开启了其他代理软件或浏览器插件；4）部分地区网络对默认订阅域名有干扰，需在面板开启备用订阅域名或使用代理更新。',
+  },
+  {
+    id: 'sub-faq',
+    cat: '订阅问题',
+    q: '机场订阅链接泄露了怎么办？',
+    a: '订阅链接相当于您的流量钥匙。一旦怀疑泄露，请立即登录机场控制面板，在首页或订阅管理中点击“重置订阅地址 / 重置 UUID”，并在自己的全部设备重新导入新链接。',
+  },
+  {
+    id: 'line-faq',
+    cat: '线路问题',
+    q: 'IPLC / IEPL 专线机场和普通 BGP 中转机场有什么区别？',
+    a: 'BGP 中转通过国内多线公网机房转发流量至海外落地机，性价比高；IPLC/IEPL 专线则通过跨境内网通道传输，不经公网拥塞出口，晚高峰抗波动能力通常更强，但带宽成本也明显更高。',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: f.a,
+    },
+  })),
+};
+---
+
+<BaseLayout title={seo.title} description={seo.description} canonical="/faq/" jsonLd={faqSchema}>
+  <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '常见问题 FAQ' }]} />
+  <span class="section-kicker">FREQUENTLY ASKED QUESTIONS</span>
+  <h1 class="page-h1">{seo.h1}</h1>
+  <p class="page-lead">
+    集中解答关于机场推荐标准、资料核验机制、套餐倍率计算、客户端导入及订阅安全的常见高频问题。
+  </p>
+
+  <section class="section-block faq-wrap">
+    {faqs.map((f, idx) => (
+      <details id={f.id} class="card faq-box" open={idx < 3}>
+        <summary>
+          <span class="mono q-num">Q{String(idx + 1).padStart(2, '0')}</span>
+          <span class="badge badge-thirdparty">{f.cat}</span>
+          <span>{f.q}</span>
+        </summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </section>
+
+  <section id="privacy" class="section-block card policy-box">
+    <h2 id="terms">隐私、使用条款与免责声明</h2>
+    <p>
+      jichangcom.click 为纯静态信息整理与消费决策参考平台，不收集用户个人支付信息或代理订阅 Token。所有外部注册链接均按官方指定参数原样保留；任何购买决策与实际网络体验请结合自身本地网络环境理性评估。
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-h1 { margin: 4px 0 10px; font-size: clamp(1.5rem, 2.5vw, 2.05rem); font-weight: 800; color: var(--text-primary); }
+  .page-lead { margin: 0; max-width: 76ch; color: var(--text-secondary); font-size: 0.95rem; }
+  .faq-wrap { display: grid; gap: 12px; }
+  .faq-box { padding: 16px 20px; scroll-margin-top: calc(var(--header-height) + 20px); }
+  .faq-box summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 1rem;
+    cursor: pointer;
+    color: var(--text-primary);
+  }
+  .q-num { color: var(--primary); font-size: 0.8rem; flex-shrink: 0; }
+  .faq-box p { margin: 10px 0 0; font-size: 0.92rem; color: var(--text-secondary); line-height: 1.75; }
+  .policy-box { padding: 20px; }
+  .policy-box h2 { margin: 0 0 8px; font-size: 1.12rem; color: var(--text-primary); }
+  .policy-box p { margin: 0; font-size: 0.88rem; color: var(--text-secondary); }
+</style>

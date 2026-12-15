@@ -1,0 +1,100 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/layout/Breadcrumb.astro';
+import { SEO_KEYWORDS } from '@/data/seo-keywords';
+
+const seo = SEO_KEYWORDS.find((k) => k.url === '/knowledge/')!;
+
+const topics = [
+  {
+    id: 'basics',
+    code: 'KB-01',
+    title: '机场基础知识',
+    summary: '“机场”是分布式代理节点订阅服务的行业俗称。它通过控制面板统一管理多地区服务器与流量配额，并下发订阅链接供客户端自动同步。',
+    link: '/blog/how-to-choose-airport-brand/',
+  },
+  {
+    id: 'iplc-iepl',
+    code: 'KB-02',
+    title: 'IPLC / IEPL 专线',
+    summary: 'IPLC（国际私用出租线路）与 IEPL（国际以太网专线）属于跨境内网传输通道，不经过公网拥塞出口，延迟与丢包率通常更可控，但带宽采购成本显著高于普通公网线路。',
+    link: '/blog/iplc-vs-iepl-difference/',
+  },
+  {
+    id: 'bgp',
+    code: 'KB-03',
+    title: 'BGP 中转机制',
+    summary: 'BGP 多线中转通过国内多线接入机房汇聚电信、联通、移动三网流量，再转发至海外落地节点，旨在缓解单线直连在跨网晚高峰时的丢包问题。',
+    link: '/blog/what-is-bgp-transit/',
+  },
+  {
+    id: 'multiplier',
+    code: 'KB-04',
+    title: '流量倍率规则',
+    summary: '节点倍率（如 0.5x、1x、2x、5x）决定了实际扣费比例。使用 1GB 流量访问 2x 倍率节点，面板将扣除 2GB 配额。',
+    link: '/blog/what-is-airport-multiplier/',
+  },
+  {
+    id: 'regions',
+    code: 'KB-05',
+    title: '节点地区选择',
+    summary: '香港/台湾/日本/新加坡物理距离近、延迟低，适合日常网页与开发；美国/欧洲节点延迟较高，但常在特定海外服务区域解锁或跨洋业务中发挥作用。',
+    link: '/blog/how-to-choose-node-regions/',
+  },
+  {
+    id: 'protocols',
+    code: 'KB-06',
+    title: '协议说明',
+    summary: '常见协议包括 Shadowsocks、Trojan、VMess、VLESS、Hysteria2 与 TUIC。协议本身没有绝对的“快慢”，实际体验取决于线路质量、服务端负载与客户端内核版本。',
+    link: '/protocols/',
+  },
+  {
+    id: 'subscription',
+    code: 'KB-07',
+    title: '订阅机制与保护',
+    summary: '订阅链接是一段包含账户身份 Token 的 URL，客户端通过它拉取最新节点列表。若不慎泄露，他人可直接消耗您的流量，应及时在面板重置订阅 Token。',
+    link: '/blog/how-to-protect-subscription-link/',
+  },
+  {
+    id: 'concurrency',
+    code: 'KB-08',
+    title: '设备并发限制',
+    summary: '多数机场套餐会限制同时在线设备数或在线 IP 数（例如 2–5 台，或仅限制异常高频并发）。多设备家庭或团队使用前务必核对面板说明。',
+    link: '/blog/airport-multi-device-concurrency/',
+  },
+];
+---
+
+<BaseLayout title={seo.title} description={seo.description} canonical="/knowledge/">
+  <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '机场知识库' }]} />
+  <span class="section-kicker">KNOWLEDGE BASE // 8 MODULES</span>
+  <h1 class="page-h1">{seo.h1}</h1>
+  <p class="page-lead">
+    系统梳理机场行业的核心技术术语、计费逻辑与安全常识，帮助您看懂套餐说明、节点标识与客户端原理。
+  </p>
+
+  <section class="section-block kb-grid">
+    {topics.map((t) => (
+      <article id={t.id} class="card kb-card">
+        <div>
+          <span class="mono kb-code">{t.code}</span>
+          <h2>{t.title}</h2>
+          <p>{t.summary}</p>
+        </div>
+        <a href={t.link} class="kb-link">查看关联专题 →</a>
+      </article>
+    ))}
+  </section>
+</BaseLayout>
+
+<style>
+  .page-h1 { margin: 4px 0 10px; font-size: clamp(1.5rem, 2.5vw, 2.05rem); font-weight: 800; color: var(--text-primary); }
+  .page-lead { margin: 0; max-width: 76ch; color: var(--text-secondary); font-size: 0.95rem; }
+  .kb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 720px) { .kb-grid { grid-template-columns: 1fr; } }
+  .kb-card { padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; scroll-margin-top: calc(var(--header-height) + 20px); }
+  .kb-code { font-size: 0.74rem; font-weight: 700; color: var(--primary); }
+  .kb-card h2 { margin: 4px 0 6px; font-size: 1.1rem; color: var(--text-primary); }
+  .kb-card p { margin: 0; font-size: 0.88rem; color: var(--text-secondary); }
+  .kb-link { font-size: 0.84rem; font-weight: 700; }
+</style>

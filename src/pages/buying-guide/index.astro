@@ -1,0 +1,67 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/layout/Breadcrumb.astro';
+import { SEO_KEYWORDS } from '@/data/seo-keywords';
+
+const seo = SEO_KEYWORDS.find((k) => k.url === '/buying-guide/')!;
+---
+
+<BaseLayout title={seo.title} description={seo.description} canonical="/buying-guide/">
+  <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '机场选购指南' }]} />
+  <span class="section-kicker">BUYING CHECKLIST</span>
+  <h1 class="page-h1">{seo.h1}</h1>
+  <p class="page-lead">
+    在任何机场控制面板付款之前，花 3 分钟核对以下 6 项清单，可以避免 90% 以上的“买错套餐、倍率踩坑、设备超限或订阅失效”问题。
+  </p>
+
+  <section class="section-block checklist-grid">
+    <div class="card c-item">
+      <span class="mono c-idx">CHECK 01</span>
+      <h2>先确认月付门槛，拒绝盲目大年付</h2>
+      <p>初次接触任何品牌（包括主力推荐或榜单品牌），首单均建议选择月付或最短周期。长期套餐虽然单月折算更低，但承担了更高的周期不确定性风险。</p>
+    </div>
+    <div class="card c-item">
+      <span class="mono c-idx">CHECK 02</span>
+      <h2>核算节点倍率与有效流量</h2>
+      <p>标称 200GB 流量若主力节点全部为 2x 倍率，实际可用流量只有 100GB。购买前务必在面板节点说明中确认主力地区是否为 1x。</p>
+    </div>
+    <div class="card c-item">
+      <span class="mono c-idx">CHECK 03</span>
+      <h2>核对同时在线设备与 IP 限制</h2>
+      <p>如果您同时拥有电脑、手机、平板或软路由，需确认套餐是否限制在线设备数（如 2 台、3 台或不限设备但限速）。</p>
+    </div>
+    <div class="card c-item">
+      <span class="mono c-idx">CHECK 04</span>
+      <h2>确认客户端与协议兼容性</h2>
+      <p>确认面板提供 Clash Verge Rev / Mihomo、Shadowrocket 或 sing-box 可直接导入的标准订阅格式，避免需要复杂手动拼接节点。</p>
+    </div>
+    <div class="card c-item">
+      <span class="mono c-idx">CHECK 05</span>
+      <h2>使用独立邮箱与高强度密码</h2>
+      <p>注册机场面板时切勿复用常用网银、主力邮箱或社交账号密码；订阅链接相当于通行凭证，不要在公开群聊或截图里泄露。</p>
+    </div>
+    <div class="card c-item">
+      <span class="mono c-idx">CHECK 06</span>
+      <h2>警惕明显违背带宽成本的低价盘</h2>
+      <p>跨境专线与优质 BGP 入口均有刚性服务器与带宽成本。对远低于行业正常水平却宣称“全 IPLC 无限流量”的宣传保持理性警惕。</p>
+    </div>
+  </section>
+
+  <div style="margin-top: 24px; display: flex; gap: 10px; flex-wrap: wrap;">
+    <a href="/ranking/" class="btn btn-primary">查看 12 家机场排行榜</a>
+    <a href="/compare/" class="btn btn-outline">打开套餐单价核算器</a>
+    <a href="/blog/airport-pre-purchase-checklist/" class="btn btn-ghost">阅读完整购前检查长文 →</a>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-h1 { margin: 4px 0 10px; font-size: clamp(1.5rem, 2.5vw, 2.05rem); font-weight: 800; color: var(--text-primary); }
+  .page-lead { margin: 0; max-width: 76ch; color: var(--text-secondary); font-size: 0.95rem; }
+  .checklist-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 900px) { .checklist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 580px) { .checklist-grid { grid-template-columns: 1fr; } }
+  .c-item { padding: 18px; }
+  .c-idx { font-size: 0.74rem; font-weight: 700; color: var(--primary); }
+  .c-item h2 { margin: 5px 0 7px; font-size: 1.04rem; color: var(--text-primary); }
+  .c-item p { margin: 0; font-size: 0.86rem; color: var(--text-secondary); }
+</style>

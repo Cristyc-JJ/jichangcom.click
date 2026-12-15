@@ -1,0 +1,328 @@
+---
+// 原创 3D 全球网络拓扑装置（视觉演示，非真实在线监控数据）
+---
+
+<div class="topology-console" aria-label="全球网络航线拓扑视觉演示装置">
+  <div class="console-topbar">
+    <div class="console-dots">
+      <span class="dot dot-cyan"></span>
+      <span class="dot dot-mint"></span>
+      <span class="dot dot-amber"></span>
+    </div>
+    <span class="console-title mono">ROUTE-CONSOLE // 3D TOPOLOGY DEMO</span>
+    <span class="demo-pill">视觉演示 · 非实时监控</span>
+  </div>
+
+  <div class="canvas-stage">
+    <canvas id="network-globe-canvas" width="560" height="440"></canvas>
+
+    <!-- 悬浮示意数据面板 -->
+    <div class="hud-card hud-tl">
+      <span class="hud-label mono">TOPOLOGY MODEL</span>
+      <strong class="hud-val">多区域骨干路由示意</strong>
+      <span class="hud-sub mono">HK · JP · SG · US · EU</span>
+    </div>
+
+    <div class="hud-card hud-br">
+      <span class="hud-label mono">VERIFIED DATABASE</span>
+      <strong class="hud-val">12 家收录品牌档案</strong>
+      <span class="hud-sub mono">TOP 01: EDGENOVA 边缘节点</span>
+    </div>
+  </div>
+
+  <div class="console-footer">
+    <span class="mono">LAT 22.3°N / LON 114.2°E</span>
+    <span>注：图形与连线仅为网络航线结构视觉演示，不代表真实节点测速或在线状态。</span>
+  </div>
+</div>
+
+<style>
+  .topology-console {
+    width: 100%;
+    max-width: 100%;
+    background: linear-gradient(160deg, #0b111e 0%, #0f1e36 60%, #0b111e 100%);
+    border: 1px solid rgba(34, 211, 238, 0.25);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 24px 60px rgba(11, 17, 30, 0.35);
+    overflow: hidden;
+    color: var(--ink-on-dark);
+    position: relative;
+  }
+
+  .console-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    background: rgba(11, 17, 30, 0.65);
+    flex-wrap: wrap;
+  }
+
+  .console-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .dot-cyan { background: var(--cyan-bright); }
+  .dot-mint { background: var(--mint); }
+  .dot-amber { background: var(--amber); }
+
+  .console-title {
+    font-size: 0.74rem;
+    color: var(--ink-on-dark-muted);
+    letter-spacing: 0.05em;
+  }
+
+  .demo-pill {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.14);
+    color: #fcd34d;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+  }
+
+  .canvas-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 560 / 410;
+    min-height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 50%, rgba(29, 78, 216, 0.16), transparent 70%);
+  }
+
+  #network-globe-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .hud-card {
+    position: absolute;
+    background: rgba(11, 17, 30, 0.82);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(34, 211, 238, 0.28);
+    border-radius: var(--radius-md);
+    padding: 9px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    pointer-events: none;
+  }
+
+  .hud-tl {
+    top: 14px;
+    left: 14px;
+  }
+
+  .hud-br {
+    bottom: 14px;
+    right: 14px;
+    text-align: right;
+  }
+
+  @media (max-width: 520px) {
+    .hud-card {
+      padding: 6px 9px;
+    }
+    .hud-sub {
+      display: none;
+    }
+  }
+
+  .hud-label {
+    font-size: 0.65rem;
+    color: var(--cyan-bright);
+    letter-spacing: 0.06em;
+  }
+
+  .hud-val {
+    font-size: 0.82rem;
+    color: var(--ink-on-dark);
+  }
+
+  .hud-sub {
+    font-size: 0.68rem;
+    color: var(--ink-on-dark-muted);
+  }
+
+  .console-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 16px;
+    font-size: 0.72rem;
+    color: var(--ink-on-dark-muted);
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+    background: rgba(11, 17, 30, 0.72);
+  }
+</style>
+
+<script>
+  const canvas = document.getElementById('network-globe-canvas') as HTMLCanvasElement | null;
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const nodes = [
+      { name: 'HKG', lat: 22.3, lon: 114.2, color: '#22D3EE', hub: true },
+      { name: 'TYO', lat: 35.6, lon: 139.7, color: '#3B82F6', hub: false },
+      { name: 'SIN', lat: 1.35, lon: 103.8, color: '#10B981', hub: false },
+      { name: 'SJC', lat: 37.3, lon: -121.9, color: '#22D3EE', hub: false },
+      { name: 'FRA', lat: 50.1, lon: 8.68, color: '#3B82F6', hub: false },
+      { name: 'LHR', lat: 51.5, lon: -0.12, color: '#10B981', hub: false },
+      { name: 'TPE', lat: 25.0, lon: 121.5, color: '#22D3EE', hub: false },
+      { name: 'SYD', lat: -33.8, lon: 151.2, color: '#3B82F6', hub: false },
+    ];
+
+    const arcs = [
+      [0, 1], [0, 2], [0, 6], [1, 3], [2, 4], [4, 5], [3, 5], [2, 7], [0, 4],
+    ];
+
+    let angle = 0.6;
+    let tick = 0;
+
+    function project(latDeg: number, lonDeg: number, rot: number, r: number, cx: number, cy: number) {
+      const lat = (latDeg * Math.PI) / 180;
+      const lon = ((lonDeg * Math.PI) / 180) + rot;
+      const tilt = 0.28;
+      const x0 = r * Math.cos(lat) * Math.sin(lon);
+      const y0 = r * Math.sin(lat);
+      const z0 = r * Math.cos(lat) * Math.cos(lon);
+
+      const y1 = y0 * Math.cos(tilt) - z0 * Math.sin(tilt);
+      const z1 = y0 * Math.sin(tilt) + z0 * Math.cos(tilt);
+
+      return { x: cx + x0, y: cy - y1, z: z1 };
+    }
+
+    function drawFrame() {
+      if (!ctx || !canvas) return;
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const r = Math.min(w, h) * 0.36;
+
+      // Outer orbital ring
+      ctx.save();
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.18)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.18, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Globe outline
+      ctx.strokeStyle = 'rgba(59, 130, 246, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Latitude / Longitude wireframe
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.lineWidth = 1;
+      for (let lat = -60; lat <= 60; lat += 30) {
+        ctx.beginPath();
+        for (let lon = 0; lon <= 360; lon += 10) {
+          const p = project(lat, lon, angle, r, cx, cy);
+          if (lon === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+      }
+      for (let lon = 0; lon < 180; lon += 30) {
+        ctx.beginPath();
+        for (let lat = -90; lat <= 90; lat += 10) {
+          const p = project(lat, lon, angle, r, cx, cy);
+          if (lat === -90) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+      }
+
+      const projected = nodes.map((n) => ({
+        ...n,
+        ...project(n.lat, n.lon, angle, r, cx, cy),
+      }));
+
+      // Routing arcs & animated data packets
+      arcs.forEach(([aIdx, bIdx], idx) => {
+        const a = projected[aIdx];
+        const b = projected[bIdx];
+        if (a.z < -r * 0.25 && b.z < -r * 0.25) return;
+
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2 - 28;
+
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.42)';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.quadraticCurveTo(mx, my, b.x, b.y);
+        ctx.stroke();
+
+        // Data packet dot along quadratic bezier
+        const t = ((tick * 0.008 + idx * 0.17) % 1);
+        const px = (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * mx + t * t * b.x;
+        const py = (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * my + t * t * b.y;
+        ctx.fillStyle = '#10B981';
+        ctx.beginPath();
+        ctx.arc(px, py, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Nodes
+      projected.forEach((p) => {
+        const visible = p.z > -r * 0.15;
+        ctx.globalAlpha = visible ? 1 : 0.28;
+
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.hub ? 5.5 : 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (visible && p.hub) {
+          ctx.strokeStyle = 'rgba(34, 211, 238, 0.5)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 10 + Math.sin(tick * 0.06) * 2.5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        if (visible) {
+          ctx.font = '600 10px "JetBrains Mono", Consolas, monospace';
+          ctx.fillStyle = '#E2E8F0';
+          ctx.fillText(p.name, p.x + 8, p.y + 3);
+        }
+        ctx.globalAlpha = 1;
+      });
+    }
+
+    function loop() {
+      angle += 0.0035;
+      tick += 1;
+      drawFrame();
+      if (!reducedMotion) requestAnimationFrame(loop);
+    }
+
+    drawFrame();
+    if (!reducedMotion) requestAnimationFrame(loop);
+  }
+</script>

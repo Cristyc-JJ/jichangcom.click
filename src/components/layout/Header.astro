@@ -1,0 +1,511 @@
+---
+import { SIDEBAR_NAV, TOP_HEADER_LINKS } from '@/data/navigation';
+import Icon from '@/components/ui/Icon.astro';
+
+const currentPath = Astro.url.pathname;
+
+function isActive(href: string) {
+  if (href === '/') return currentPath === '/';
+  return currentPath.startsWith(href);
+}
+---
+
+<header class="site-header">
+  <div class="header-wrap">
+    <div class="header-left">
+      <a class="brand-logo" href="/" aria-label="机场 jichangcom.click 首页">
+        <img src="/brand/logo-horizontal.svg" alt="机场 jichangcom.click" width="196" height="42" />
+      </a>
+    </div>
+
+    <nav class="header-nav" aria-label="顶部快捷导航">
+      {TOP_HEADER_LINKS.map((item) => (
+        <a
+          href={item.href}
+          class={`h-link ${isActive(item.href) ? 'is-active' : ''}`}
+          aria-current={isActive(item.href) ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="search-trigger" id="open-search-btn" aria-label="全站搜索">
+        <Icon name="search" size={15} />
+        <span class="search-label">搜索</span>
+      </button>
+      <a href="/brands/edgenova/" class="btn btn-primary btn-sm header-cta">主推：边缘节点</a>
+      <button
+        type="button"
+        class="mobile-menu-btn"
+        id="mobile-menu-open"
+        aria-label="打开导航菜单"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+      >
+        <Icon name="menu" size={19} />
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile Drawer (Light Unified Theme) -->
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+<aside class="mobile-drawer" id="mobile-drawer" aria-label="移动端导航抽屉" hidden>
+  <div class="drawer-header">
+    <img src="/brand/logo-horizontal.svg" alt="机场 jichangcom.click" width="170" height="36" />
+    <button type="button" class="drawer-close" id="mobile-menu-close" aria-label="关闭导航菜单">
+      <Icon name="x" size={18} />
+    </button>
+  </div>
+  <nav class="drawer-nav">
+    {SIDEBAR_NAV.map((group) => (
+      <details class="drawer-group" open={group.id === 'recommendation' || group.id === 'brands'}>
+        <summary class="drawer-summary">
+          <a href={group.href} class="drawer-link" onclick="event.stopPropagation()">
+            <Icon name={group.icon} size={15} />
+            <span>{group.label}</span>
+          </a>
+          <Icon name="chevron-right" size={14} class="drawer-caret" />
+        </summary>
+        <div class="drawer-sublinks">
+          {group.children.map((sub) => (
+            <a href={sub.href} class="drawer-sublink">{sub.label}</a>
+          ))}
+        </div>
+      </details>
+    ))}
+  </nav>
+</aside>
+
+<!-- Pagefind Search Modal -->
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-labelledby="search-modal-title" hidden>
+  <div class="search-dialog">
+    <div class="search-dialog-head">
+      <h2 id="search-modal-title">全站内容与品牌检索</h2>
+      <button type="button" class="search-close" id="close-search-btn" aria-label="关闭搜索">
+        <Icon name="x" size={16} />
+      </button>
+    </div>
+    <div id="pagefind-container">
+      <p class="search-hint">输入关键词（如：边缘节点、IPLC、Clash Verge Rev、月付、倍率）即可检索全站 60+ 页面与专栏文章。</p>
+      <input type="search" id="fallback-search-input" class="fallback-search-input" placeholder="搜索品牌、教程或知识库..." />
+      <div id="pagefind-results" class="pagefind-results"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    height: var(--header-height);
+  }
+
+  .header-wrap {
+    max-width: 1520px;
+    margin-inline: auto;
+    height: 100%;
+    padding-inline: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  @media (max-width: 480px) {
+    .header-wrap {
+      padding-inline: 14px;
+    }
+  }
+
+  .brand-logo {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .brand-logo img {
+    height: 38px;
+    width: auto;
+    display: block;
+  }
+
+  .header-nav {
+    display: none;
+    align-items: center;
+    gap: 4px;
+  }
+
+  @media (min-width: 1024px) {
+    .header-nav {
+      display: flex;
+    }
+  }
+
+  .h-link {
+    padding: 6px 11px;
+    border-radius: var(--radius-tag);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .h-link:hover,
+  .h-link.is-active {
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .search-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: var(--radius-btn);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-secondary);
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 36px;
+  }
+
+  .search-trigger:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .header-cta {
+    display: none;
+  }
+
+  @media (min-width: 1200px) {
+    .header-cta {
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .search-label {
+      display: none;
+    }
+    .brand-logo img {
+      height: 32px;
+    }
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-btn);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  @media (min-width: 1024px) {
+    .mobile-menu-btn {
+      display: none;
+    }
+  }
+
+  /* Drawer (Light Theme) */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(25, 49, 77, 0.32);
+    z-index: 90;
+  }
+
+  .mobile-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(340px, 88vw);
+    background: var(--surface);
+    color: var(--text-primary);
+    z-index: 100;
+    overflow-y: auto;
+    padding: 16px 16px 32px;
+    border-left: 1px solid var(--border);
+    box-shadow: var(--shadow-md);
+  }
+
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+
+  .drawer-close {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-tag);
+    border: 1px solid var(--border);
+    background: var(--surface-secondary);
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  .drawer-nav {
+    display: grid;
+    gap: 6px;
+  }
+
+  .drawer-group {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+
+  .drawer-summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 4px;
+    cursor: pointer;
+  }
+
+  .drawer-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .drawer-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .drawer-sublinks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px 4px 8px 24px;
+  }
+
+  .drawer-sublink {
+    font-size: 0.8rem;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: var(--surface-secondary);
+    color: var(--text-secondary);
+  }
+
+  .drawer-sublink:hover {
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  /* Search Modal */
+  .search-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: rgba(25, 49, 77, 0.35);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 64px 16px 24px;
+  }
+
+  .search-modal[hidden] {
+    display: none;
+  }
+
+  .search-dialog {
+    width: min(680px, 100%);
+    max-height: 80vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border-radius: var(--radius-container);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-md);
+    padding: 20px;
+  }
+
+  .search-dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .search-dialog-head h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--text-primary);
+  }
+
+  .search-close {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-tag);
+    border: 1px solid var(--border);
+    background: var(--surface-secondary);
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  .search-hint {
+    margin: 0 0 10px;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+  }
+
+  .fallback-search-input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-btn);
+    font-size: 0.94rem;
+    color: var(--text-primary);
+  }
+
+  .pagefind-results {
+    margin-top: 14px;
+    display: grid;
+    gap: 10px;
+  }
+
+  .pf-result-item {
+    display: block;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    color: var(--text-primary);
+  }
+
+  .pf-result-item:hover {
+    border-color: var(--primary);
+    background: var(--surface-secondary);
+  }
+</style>
+
+<script>
+  const openBtn = document.getElementById('mobile-menu-open');
+  const closeBtn = document.getElementById('mobile-menu-close');
+  const drawer = document.getElementById('mobile-drawer');
+  const backdrop = document.getElementById('drawer-backdrop');
+
+  function toggleDrawer(open: boolean) {
+    if (!drawer || !backdrop || !openBtn) return;
+    drawer.hidden = !open;
+    backdrop.hidden = !open;
+    openBtn.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+
+  openBtn?.addEventListener('click', () => toggleDrawer(true));
+  closeBtn?.addEventListener('click', () => toggleDrawer(false));
+  backdrop?.addEventListener('click', () => toggleDrawer(false));
+
+  // Close drawer when clicking a link
+  drawer?.querySelectorAll('a').forEach((a) => {
+    a.addEventListener('click', () => toggleDrawer(false));
+  });
+
+  // Pagefind modal
+  const searchModal = document.getElementById('search-modal');
+  const openSearchBtn = document.getElementById('open-search-btn');
+  const closeSearchBtn = document.getElementById('close-search-btn');
+  const searchInput = document.getElementById('fallback-search-input') as HTMLInputElement | null;
+  const resultsEl = document.getElementById('pagefind-results');
+  let pagefindInstance: any = null;
+
+  async function initPagefind() {
+    if (pagefindInstance) return pagefindInstance;
+    try {
+      const pfPath = '/pagefind/pagefind.js';
+      pagefindInstance = await import(/* @vite-ignore */ pfPath);
+      await pagefindInstance.init();
+      return pagefindInstance;
+    } catch {
+      return null;
+    }
+  }
+
+  function openSearch() {
+    if (!searchModal) return;
+    searchModal.hidden = false;
+    searchInput?.focus();
+    initPagefind();
+  }
+
+  openSearchBtn?.addEventListener('click', openSearch);
+  closeSearchBtn?.addEventListener('click', () => {
+    if (searchModal) searchModal.hidden = true;
+  });
+
+  searchModal?.addEventListener('click', (e) => {
+    if (e.target === searchModal) searchModal.hidden = true;
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+      e.preventDefault();
+      openSearch();
+    }
+    if (e.key === 'Escape') {
+      if (searchModal && !searchModal.hidden) searchModal.hidden = true;
+      toggleDrawer(false);
+    }
+  });
+
+  searchInput?.addEventListener('input', async () => {
+    if (!resultsEl) return;
+    const q = searchInput.value.trim();
+    if (!q) {
+      resultsEl.innerHTML = '';
+      return;
+    }
+    const pf = await initPagefind();
+    if (!pf) {
+      resultsEl.innerHTML = '<p style="font-size:0.86rem;color:#64748b;">当前为开发预览或索引未生成，请运行构建（npm run build）后体验完整 Pagefind 检索。</p>';
+      return;
+    }
+    const search = await pf.search(q);
+    const top = search.results.slice(0, 8);
+    if (top.length === 0) {
+      resultsEl.innerHTML = '<p style="font-size:0.86rem;color:#64748b;">未找到匹配内容，请尝试更换关键词。</p>';
+      return;
+    }
+    const items = await Promise.all(top.map((r: any) => r.data()));
+    resultsEl.innerHTML = items
+      .map(
+        (item: any) =>
+          `<a class="pf-result-item" href="${item.url}"><strong style="display:block;margin-bottom:4px;">${item.meta?.title || item.url}</strong><span style="font-size:0.82rem;color:#64748b;">${item.excerpt || ''}</span></a>`
+      )
+      .join('');
+  });
+</script>

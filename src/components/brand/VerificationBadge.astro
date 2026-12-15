@@ -1,0 +1,18 @@
+---
+import type { VerificationStatus } from '@/data/brands';
+
+export interface Props {
+  status: VerificationStatus;
+}
+
+const { status } = Astro.props;
+
+const classMap: Record<VerificationStatus, string> = {
+  官方已确认: 'badge badge-verified',
+  第三方参考: 'badge badge-thirdparty',
+  暂待核实: 'badge badge-pending',
+  官方未公开: 'badge badge-undisclosed',
+};
+---
+
+<span class={classMap[status]}>{status}</span>

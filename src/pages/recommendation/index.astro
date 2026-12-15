@@ -1,0 +1,117 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/layout/Breadcrumb.astro';
+import EdgeNovaInlineCard from '@/components/brand/EdgeNovaInlineCard.astro';
+import VerificationBadge from '@/components/brand/VerificationBadge.astro';
+import { BRANDS } from '@/data/brands';
+import { SEO_KEYWORDS } from '@/data/seo-keywords';
+
+const seo = SEO_KEYWORDS.find((k) => k.url === '/recommendation/')!;
+---
+
+<BaseLayout title={seo.title} description={seo.description} canonical="/recommendation/">
+  <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '机场推荐' }]} />
+  <span class="section-kicker">RECOMMENDATION HUB // 2026–2027</span>
+  <h1 class="page-h1">{seo.h1}</h1>
+  <p class="page-lead">
+    围绕高速体验、稳定性、高性价比与新手易用性四大维度拆解机场推荐标准，并提供 12 家收录品牌的核验状态与选购建议。
+  </p>
+
+  <div style="margin-top: 20px;">
+    <EdgeNovaInlineCard />
+  </div>
+
+  <section class="section-block dimensions-grid">
+    <article id="y2026" class="card dim-card">
+      <span class="mono dim-tag">2026 机场推荐</span>
+      <h2>年度核心筛选原则</h2>
+      <p>2026 年选择机场应优先关注三点：注册入口与面板稳定性、月付试错门槛是否合理、以及是否支持 Clash Verge Rev / Mihomo / sing-box 等现代内核。</p>
+    </article>
+
+    <article id="y2027" class="card dim-card">
+      <span class="mono dim-tag">2027 机场推荐</span>
+      <h2>长期订阅风控与趋势</h2>
+      <p>提前规划 2027 年使用需求时，切忌一次性投入高额多年付套餐；建议保留 1 家主力机场 + 1 家备用方案，分散单点波动风险。</p>
+    </article>
+
+    <article id="high-speed" class="card dim-card">
+      <span class="mono dim-tag">高速机场推荐</span>
+      <h2>高速体验看什么指标</h2>
+      <p>高速不仅取决于单线程峰值，更取决于晚高峰（20:00–23:00）在您本地电信/联通/移动宽带下的吞吐稳定性与 4K 缓冲表现。</p>
+    </article>
+
+    <article id="stability" class="card dim-card">
+      <span class="mono dim-tag">稳定机场推荐</span>
+      <h2>稳定性与多入口冗余</h2>
+      <p>稳定机场通常具备多地域入口调度、低抖动与低丢包特征。购买前应先核对节点地区覆盖与故障切换公告机制。</p>
+    </article>
+
+    <article id="value" class="card dim-card">
+      <span class="mono dim-tag">高性价比机场推荐</span>
+      <h2>流量单价与倍率核算</h2>
+      <p>计算性价比不能只看标价，必须用「实际有效流量 = 套餐流量 ÷ 常用节点倍率」来折算每 GB 真实成本，警惕虚高流量或低价陷阱。</p>
+    </article>
+
+    <article id="latest" class="card dim-card">
+      <span class="mono dim-tag">最新机场推荐</span>
+      <h2>收录与更新追踪机制</h2>
+      <p>本站统一数据库持续追踪 12 家品牌入口状态与最新邀请参数（如光年梯 MGibKzrz），未公开静态价格的字段一律如实标注“暂待核实”。</p>
+    </article>
+  </section>
+
+  <section class="section-block">
+    <div class="section-head">
+      <div>
+        <span class="section-kicker">BRANDS DIRECTORY</span>
+        <h2 class="section-title">全部 12 家收录品牌快速通道</h2>
+      </div>
+      <a href="/compare/" class="btn btn-primary btn-sm">前往套餐对比</a>
+    </div>
+
+    <div class="brand-cards-grid">
+      {BRANDS.map((b) => (
+        <div class="card b-mini-card">
+          <div class="b-mini-head">
+            <img src={b.logo} alt={`${b.name} 标识`} width="38" height="38" loading="lazy" />
+            <div>
+              <span class="mono rank-num">#{String(b.rank).padStart(2, '0')}</span>
+              <h3>{b.name}{b.englishName ? ` ${b.englishName}` : ''}</h3>
+            </div>
+            <VerificationBadge status={b.packageSummary.status} />
+          </div>
+          <p class="b-mini-desc">{b.summary}</p>
+          <div class="b-mini-actions">
+            <a href={`/brands/${b.slug}/`} class="btn btn-ghost btn-sm">详细档案</a>
+            <a href={b.registerUrl} target="_blank" rel="noopener noreferrer nofollow" class="btn btn-outline btn-sm">
+              官网注册
+            </a>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-h1 { margin: 4px 0 10px; font-size: clamp(1.5rem, 2.5vw, 2.05rem); font-weight: 800; color: var(--text-primary); }
+  .page-lead { margin: 0; max-width: 76ch; color: var(--text-secondary); font-size: 0.95rem; }
+
+  .dimensions-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 900px) { .dimensions-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 580px) { .dimensions-grid { grid-template-columns: 1fr; } }
+  .dim-card { padding: 20px; }
+  .dim-tag { font-size: 0.74rem; font-weight: 700; color: var(--primary); }
+  .dim-card h2 { margin: 5px 0 8px; font-size: 1.08rem; font-weight: 800; color: var(--text-primary); }
+  .dim-card p { margin: 0; font-size: 0.87rem; color: var(--text-secondary); }
+
+  .brand-cards-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 900px) { .brand-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 580px) { .brand-cards-grid { grid-template-columns: 1fr; } }
+  .b-mini-card { padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+  .b-mini-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .b-mini-head img { border-radius: 8px; }
+  .b-mini-head h3 { margin: 0; font-size: 0.98rem; font-weight: 800; color: var(--text-primary); }
+  .rank-num { font-size: 0.72rem; color: var(--primary); font-weight: 700; }
+  .b-mini-desc { margin: 0; font-size: 0.83rem; color: var(--text-secondary); line-height: 1.55; }
+  .b-mini-actions { display: flex; gap: 8px; }
+</style>

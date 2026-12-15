@@ -1,0 +1,847 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import EdgeNovaSpotlight from '@/components/brand/EdgeNovaSpotlight.astro';
+import BrandComparator from '@/components/compare/BrandComparator.astro';
+import VerificationBadge from '@/components/brand/VerificationBadge.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { BRANDS, FEATURED_BRAND, VERIFIED_DATE } from '@/data/brands';
+import { RANKING_METHODOLOGY } from '@/data/ranking';
+import { CHANGELOG } from '@/data/changelog';
+import { SEO_KEYWORDS } from '@/data/seo-keywords';
+import { getCollection } from 'astro:content';
+
+const seo = SEO_KEYWORDS.find((k) => k.url === '/')!;
+const allPosts = (await getCollection('blog')).sort((a, b) =>
+  b.data.updatedDate.localeCompare(a.data.updatedDate)
+);
+const latestPosts = allPosts.slice(0, 6);
+const otherBrands = BRANDS.slice(1);
+
+const categoryCounts = allPosts.reduce<Record<string, number>>((acc, p) => {
+  acc[p.data.category] = (acc[p.data.category] || 0) + 1;
+  return acc;
+}, {});
+
+const homeFaqs = [
+  {
+    q: '本站的机场推荐顺序是按速度测试第一名排的吗？',
+    a: '不是。边缘节点（EdgeNova）是全站唯一重点主推品牌，排行榜展示顺序为商业推荐与收录顺序，不等于经过独立第三方统一测速验证的客观性能排名。',
+  },
+  {
+    q: '为什么部分品牌的月付价格显示“暂待面板内实时核实”？',
+    a: '12 家收录品牌的入口均为动态渲染的线路检测门户，未在未登录静态页面披露价格表。按照本站核验规范，未从官方公开页面读取到的数字绝不虚构。',
+  },
+  {
+    q: '新手第一次购买机场，建议选月付还是年付？',
+    a: '强烈建议先选择月付等短周期方案，在自己常驻宽带与手机网络下完成 7 天晚高峰验证后，再考虑是否续费或选择季付。',
+  },
+  {
+    q: '如何计算含倍率套餐的真实每 GB 单价？',
+    a: '使用“套餐价格 ÷ (标称流量 ÷ 主力节点倍率)”。例如 20 元 100GB 若主力节点为 2x 倍率，有效流量为 50GB，真实单价为 0.40 元/GB。',
+  },
+];
+---
+
+<BaseLayout title={seo.title} description={seo.description} canonical="/">
+  <!-- 01 Hero 机场推荐主视觉（纯文字首屏，无右侧大图） -->
+  <section class="hero-card" aria-labelledby="home-hero-h1">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="hero-content">
+      <span class="hero-tag">
+        <Icon name="compass" size={14} />
+        <span>机场推荐 · 2026–2027 持续更新</span>
+      </span>
+      <h1 id="home-hero-h1" class="hero-h1">
+        <span class="hero-h1-accent">机场推荐</span>：高速、稳定、好用的机场品牌与套餐对比
+      </h1>
+      <p class="hero-lead-sub">
+        2026–2027 专业机场消费决策平台 · 12 家收录品牌档案 · 透明核验不虚构跑分
+      </p>
+      <p class="hero-desc">
+        围绕高速机场推荐、稳定机场推荐和高性价比机场推荐，持续整理机场品牌资料、套餐价格、流量规格、线路类型与使用信息。通过品牌档案、套餐横向对比、线路知识和选购指南，帮助用户了解不同机场服务的实际差异，找到符合自己使用需求与预算的机场。
+      </p>
+      <div class="hero-ctas">
+        <a href="/recommendation/" class="btn btn-primary">查看机场推荐</a>
+        <a href="/ranking/" class="btn btn-outline">进入机场排行榜</a>
+        <a href="/compare/" class="btn btn-ghost">查看套餐对比</a>
+      </div>
+    </div>
+
+    <div class="hero-stats" aria-label="本站内容资产统计">
+      <a href="/brands/" class="stat-item">
+        <strong class="mono">12 家</strong>
+        <span>机场品牌档案</span>
+      </a>
+      <a href="/brands/edgenova/" class="stat-item">
+        <strong class="mono">01 家</strong>
+        <span>重点推荐品牌</span>
+      </a>
+      <a href="#changelog" class="stat-item">
+        <strong class="mono">{VERIFIED_DATE}</strong>
+        <span>持续更新的机场资料</span>
+      </a>
+      <a href="/blog/" class="stat-item">
+        <strong class="mono">{allPosts.length} 篇</strong>
+        <span>2026–2027 内容规划</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 02 边缘节点唯一重点推荐（白色大型品牌推荐卡） -->
+  <EdgeNovaSpotlight />
+
+  <!-- 03 机场推荐排行榜（TOP 01 独立展示 + 11 家紧凑排行列表） -->
+  <section class="section-block" aria-labelledby="sec-ranking">
+    <div class="section-head">
+      <div>
+        <span class="section-kicker">03 / AIRPORT RANKING</span>
+        <h2 id="sec-ranking" class="section-title">机场推荐排行榜（12 家收录品牌）</h2>
+        <p class="section-desc">{RANKING_METHODOLOGY.disclaimer}</p>
+      </div>
+      <a href="/ranking/" class="btn btn-outline btn-sm">完整榜单与评价方法</a>
+    </div>
+
+    <div class="card rank-top01">
+      <div class="rt-left">
+        <span class="rt-num mono">TOP 01</span>
+        <img src={FEATURED_BRAND.logo} alt={FEATURED_BRAND.name} width="44" height="44" />
+        <div>
+          <div class="rt-title-row">
+            <strong><a href={`/brands/${FEATURED_BRAND.slug}/`}>{FEATURED_BRAND.name}（{FEATURED_BRAND.englishName}）</a></strong>
+            <span class="badge badge-top">{FEATURED_BRAND.featuredLabel}</span>
+          </div>
+          <p>{FEATURED_BRAND.portalTitleObserved} · 核验日期：{FEATURED_BRAND.verifiedDate}</p>
+        </div>
+      </div>
+      <div class="rt-actions">
+        <a href={`/brands/${FEATURED_BRAND.slug}/`} class="btn btn-outline btn-sm">深度档案</a>
+        <a href={FEATURED_BRAND.registerUrl} target="_blank" rel="noopener noreferrer nofollow" class="btn btn-primary btn-sm">
+          <span>官方入口</span>
+          <Icon name="external-link" size={14} />
+        </a>
+      </div>
+    </div>
+
+    <div class="card rank-compact-list">
+      {otherBrands.map((b) => (
+        <div class="rc-row">
+          <div class="rc-brand">
+            <span class="rc-rank mono">{String(b.rank).padStart(2, '0')}</span>
+            <img src={b.logo} alt={b.name} width="32" height="32" loading="lazy" />
+            <div>
+              <a href={`/brands/${b.slug}/`} class="rc-name">{b.name}</a>
+              <span class="rc-portal">{b.portalTitleObserved}</span>
+            </div>
+          </div>
+          <div class="rc-meta">
+            <VerificationBadge status={b.packageSummary.status} />
+            <span class="mono rc-score">透明度 {b.transparencyScore}/100</span>
+          </div>
+          <div class="rc-actions">
+            <a href={`/brands/${b.slug}/`} class="btn btn-ghost btn-sm">档案</a>
+            <a href={b.registerUrl} target="_blank" rel="noopener noreferrer nofollow" class="btn btn-outline btn-sm">注册入口</a>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 04 机场套餐对比中心（交互式选 2–5 家横向对比） -->
+  <section class="section-block" aria-labelledby="sec-compare">
+    <div class="section-head">
+      <div>
+        <span class="section-kicker">04 / PACKAGE COMPARISON</span>
+        <h2 id="sec-compare" class="section-title">机场套餐对比中心</h2>
+        <p class="section-desc">支持自由勾选 2–5 家机场品牌横向对照月付、季付、半年付、年付、流量、倍率、线路与设备并发政策。</p>
+      </div>
+      <a href="/compare/" class="btn btn-outline btn-sm">进入完整对比页</a>
+    </div>
+    <BrandComparator />
+  </section>
+
+  <!-- 05 机场品牌库（筛选 + 搜索 + 12 家简介与入口） -->
+  <section class="section-block" aria-labelledby="sec-brands">
+    <div class="section-head">
+      <div>
+        <span class="section-kicker">05 / BRAND DIRECTORY</span>
+        <h2 id="sec-brands" class="section-title">机场品牌库（快速筛选与检索）</h2>
+        <p class="section-desc">统一读取品牌数据库（brands.ts），确保全站各页面的入口参数、核验状态与核验日期一致。</p>
+      </div>
+      <a href="/brands/" class="btn btn-outline btn-sm">查看全部品牌档案</a>
+    </div>
+
+    <div class="card home-brand-filter">
+      <div class="hbf-bar">
+        <input type="search" id="home-brand-search" class="hbf-input" placeholder="输入品牌名或编号筛选（如：边缘节点、光年梯、EN-01）..." />
+        <div class="hbf-tabs">
+          <button type="button" class="hbf-tab is-active" data-hb="all">全部 12 家</button>
+          <button type="button" class="hbf-tab" data-hb="top">唯一主推</button>
+        </div>
+      </div>
+
+      <div class="hbf-grid" id="home-brands-grid">
+        {BRANDS.map((b) => (
+          <div class="hbf-item" data-hb-name={`${b.name} ${b.englishName || ''} ${b.code}`.toLowerCase()} data-hb-top={b.isFeaturedTop ? '1' : '0'}>
+            <div class="hbf-head">
+              <img src={b.logo} alt={b.name} width="34" height="34" loading="lazy" />
+              <div>
+                <a href={`/brands/${b.slug}/`} class="hbf-name">{b.name}</a>
+                <span class="mono hbf-code">{b.code}</span>
+              </div>
+              {b.isFeaturedTop && <span class="badge badge-top">主推</span>}
+            </div>
+            <p class="hbf-desc">{b.summary}</p>
+            <div class="hbf-foot">
+              <a href={`/brands/${b.slug}/`}>详细资料</a>
+              <a href={b.registerUrl} target="_blank" rel="noopener noreferrer nofollow">官方入口</a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 高速机场推荐 & 07 稳定机场推荐（双栏编辑专题） -->
+  <section class="section-block dual-editorial">
+    <article class="card ed-panel" aria-labelledby="sec-highspeed">
+      <span class="section-kicker">06 / HIGH-SPEED GUIDE</span>
+      <h2 id="sec-highspeed">高速机场推荐专题</h2>
+      <p>
+        高速体验取决于单线程持续吞吐、本地宽带（电信/联通/移动）与入口机房的匹配度，以及晚高峰 20:00–23:00 的带宽余量。没有实际统一测速数据时，不宣称任何品牌“速度第一”。
+      </p>
+      <ul class="ed-list">
+        <li><a href="/blog/high-speed-airport-metrics/">高速机场推荐应该看哪些指标？</a></li>
+        <li><a href="/blog/delay-jitter-loss-speed-difference/">延迟、抖动、丢包和速度的区别</a></li>
+      </ul>
+      <a href="/recommendation/#high-speed" class="btn btn-ghost btn-sm">查看高速选购维度</a>
+    </article>
+
+    <article class="card ed-panel" aria-labelledby="sec-stability">
+      <span class="section-kicker">07 / STABILITY GUIDE</span>
+      <h2 id="sec-stability">稳定机场推荐专题</h2>
+      <p>
+        稳定性由多入口冗余、低抖动与低丢包率、上游线路调度能力及故障公告透明度共同决定。建议采用“主力月付/季付 + 轻量备用按量包”的双保险结构。
+      </p>
+      <ul class="ed-list">
+        <li><a href="/blog/stable-airport-line-selection/">稳定机场推荐与线路选择指南</a></li>
+        <li><a href="/blog/what-to-do-when-airport-stops-service/">机场服务停止后的应急处理方法</a></li>
+      </ul>
+      <a href="/stability/" class="btn btn-ghost btn-sm">查看稳定性评估标准</a>
+    </article>
+  </section>
+
+  <!-- 08 高性价比机场推荐专题（真实输入单价核算器） -->
+  <section class="section-block" aria-labelledby="sec-value">
+    <div class="section-head">
+      <div>
+        <span class="section-kicker">08 / COST-EFFECTIVE ANALYSIS</span>
+        <h2 id="sec-value" class="section-title">高性价比机场推荐与套餐成本核算</h2>
+        <p class="section-desc">输入控制面板实时看到的套餐费用、标称流量与主力节点倍率，即可核算扣除倍率后的每 GB 真实单价。</p>
+      </div>
+      <a href="/blog/cost-effective-airport-packages/" class="btn btn-outline btn-sm">性价比分析全文</a>
+    </div>
+
+    <div class="card home-calc">
+      <div class="hc-inputs">
+        <label>
+          <span>每月费用（元）</span>
+          <input type="number" id="hc-price" value="20" min="1" step="0.5" />
+        </label>
+        <label>
+          <span>标称流量（GB）</span>
+          <input type="number" id="hc-gb" value="120" min="1" step="10" />
+        </label>
+        <label>
+          <span>常用节点倍率</span>
+          <input type="number" id="hc-mult" value="1" min="0.1" step="0.1" />
+        </label>
+      </div>
+      <div class="hc-output">
+        <div>
+          <span class="hc-lbl">有效可用流量</span>
+          <strong id="hc-eff" class="mono">120.0 GB</strong>
+        </div>
+        <div>
+          <span class="hc-lbl">折算单位流量价格</span>
+          <strong id="hc-unit" class="mono">¥ 0.17 / GB</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 最新机场评测 & 10 机场套餐价格知识 -->
+  <section class="section-block dual-editorial">
+    <div class="card ed-panel" aria-labelledby="sec-reviews">
+      <span class="section-kicker">09 / BRAND REVIEWS</span>
+      <h2 id="sec-reviews">最新机场评测档案</h2>
+      <p>12 家机场均建立独立评测与核验档案，包含入口可达性、核验状态与购前必查清单，不做换名复制。</p>
+      <div class="mini-review-links">
+        {BRANDS.slice(0, 6).map((b) => (
+          <a href={`/blog/${b.slug}-review/`} class="mrl-item">
+            <span>{b.name}深度评测</span>
+            <Icon name="chevron-right" size={14} />
+          </a>
+        ))}
+      </div>
+      <a href="/reviews/" class="btn btn-ghost btn-sm" style="margin-top:12px;">进入评测中心</a>
+    </div>
+
+    <div class="card ed-panel" aria-labelledby="sec-pricing">
+      <span class="section-kicker">10 / PRICING CYCLES</span>
+      <h2 id="sec-pricing">机场套餐价格与周期选择知识</h2>
+      <div class="table-wrap" style="margin-top:10px;">
+        <table class="data-table" style="min-width:420px;">
+          <thead>
+            <tr>
+              <th>周期类型</th>
+              <th>适用阶段</th>
+              <th>风控建议</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="/blog/how-to-choose-monthly-airport-plan/">月付套餐</a></td>
+              <td>首次测试主力/备用</td>
+              <td>试错成本最低，首单首选</td>
+            </tr>
+            <tr>
+              <td><a href="/blog/how-to-compare-quarterly-airport-plans/">季付套餐</a></td>
+              <td>月付实测满意后</td>
+              <td>兼顾折算优惠与周期安全</td>
+            </tr>
+            <tr>
+              <td><a href="/blog/how-to-compare-annual-airport-plans/">半年付 / 年付</a></td>
+              <td>长期稳定使用且有冗余</td>
+              <td>务必确认重置日与退款规则</td>
+            </tr>
+            <tr>
+              <td><a href="/blog/one-time-traffic-package-analysis/">一次性按量包</a></td>
+              <td>极轻度或纯备用</td>
+              <td>核对是否真正不限时</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 机场线路知识 & 12 机场选购指南 -->
+  <section class="section-block dual-editorial">
+    <div class="card ed-panel" aria-labelledby="sec-lines">
+      <span class="section-kicker">11 / LINE ARCHITECTURE</span>
+      <h2 id="sec-lines">机场线路知识（IPLC / IEPL / BGP）</h2>
+      <p>厘清公网直连、BGP 多线中转与跨境内网专线（IPLC/IEPL）的底层差异，避开“伪专线”营销话术。</p>
+      <div class="tag-cloud">
+        <a href="/blog/what-is-iplc-line/" class="k-chip">IPLC 线路详解</a>
+        <a href="/blog/what-is-iepl-line/" class="k-chip">IEPL 线路详解</a>
+        <a href="/blog/iplc-vs-iepl-difference/" class="k-chip">IPLC 与 IEPL 区别</a>
+        <a href="/blog/what-is-bgp-transit/" class="k-chip">BGP 中转原理</a>
+        <a href="/blog/direct-vs-transit-vs-dedicated-line/" class="k-chip">直连与中转对比</a>
+        <a href="/blog/how-to-choose-node-regions/" class="k-chip">节点地区选择</a>
+      </div>
+    </div>
+
+    <div class="card ed-panel" aria-labelledby="sec-buying">
+      <span class="section-kicker">12 / BUYING WORKFLOW</span>
+      <h2 id="sec-buying">机场选购 6 步标准流程</h2>
+      <ol class="step-ol">
+        <li>核对指定注册入口域名与 HTTPS 证书状态；</li>
+        <li>注册时使用独立高强度密码，不复用常用密码；</li>
+        <li>查看控制台商店，优先选月付或最小周期；</li>
+        <li>核对主力地区节点倍率（1x 与高倍率区别）；</li>
+        <li>确认同时在线设备数与并发 IP 规则；</li>
+        <li>导入主流客户端完成 7 天晚高峰连通性验证。</li>
+      </ol>
+      <a href="/buying-guide/" class="btn btn-ghost btn-sm">查看完整选购指南</a>
+    </div>
+  </section>
+
+  <!-- 13 机场客户端教程（Windows / macOS / iOS / Android） -->
+  <section class="section-block" aria-labelledby="sec-clients">
+    <div class="section-head">
+      <div>
+        <span class="section-kicker">13 / CLIENT TUTORIALS</span>
+        <h2 id="sec-clients" class="section-title">机场客户端使用教程</h2>
+        <p class="section-desc">覆盖 Windows、macOS、iOS、Android 全平台及主流现代内核客户端。</p>
+      </div>
+      <a href="/guides/" class="btn btn-outline btn-sm">全部客户端教程</a>
+    </div>
+
+    <div class="clients-grid">
+      <a href="/blog/windows-airport-subscription-import/" class="card cl-card">
+        <div class="cl-head"><Icon name="terminal" size={18} /><strong>Windows 订阅导入</strong></div>
+        <p>Clash Verge Rev / Mihomo Party 系统代理与 TUN 模式配置。</p>
+      </a>
+      <a href="/blog/macos-airport-subscription-import/" class="card cl-card">
+        <div class="cl-head"><Icon name="terminal" size={18} /><strong>macOS 订阅导入</strong></div>
+        <p>Apple Silicon / Intel 芯片架构适配与网络扩展授权。</p>
+      </a>
+      <a href="/blog/ios-airport-subscription-import/" class="card cl-card">
+        <div class="cl-head"><Icon name="terminal" size={18} /><strong>iOS 订阅导入</strong></div>
+        <p>Shadowrocket / sing-box 分流模式与按需连接省电设置。</p>
+      </a>
+      <a href="/blog/android-airport-subscription-import/" class="card cl-card">
+        <div class="cl-head"><Icon name="terminal" size={18} /><strong>Android 订阅导入</strong></div>
+        <p>CMFA / sing-box 后台保活白名单与分应用代理配置。</p>
+      </a>
+    </div>
+  </section>
+
+  <!-- 14 最新文章 & 15 热门专题 -->
+  <section class="section-block" aria-labelledby="sec-articles">
+    <div class="section-head">
+      <div>
+        <span class="section-kicker">14 &amp; 15 / ARTICLES &amp; TOPICS</span>
+        <h2 id="sec-articles" class="section-title">最新深度文章与站内专题统计</h2>
+        <p class="section-desc">以下专题数量均基于站内真实已发布文章统计，不伪造阅读量。</p>
+      </div>
+      <a href="/blog/" class="btn btn-outline btn-sm">浏览全部 {allPosts.length} 篇文章</a>
+    </div>
+
+    <div class="topics-strip">
+      {Object.entries(categoryCounts).map(([cat, count]) => (
+        <a href="/blog/" class="card topic-pill">
+          <span>{cat}</span>
+          <strong class="mono">{count} 篇</strong>
+        </a>
+      ))}
+    </div>
+
+    <div class="latest-articles-grid">
+      {latestPosts.map((p) => (
+        <article class="card la-card">
+          <div class="la-meta">
+            <span class="badge badge-thirdparty">{p.data.category}</span>
+            <span class="mono la-date">{p.data.updatedDate}</span>
+          </div>
+          <h3><a href={`/blog/${p.id}/`}>{p.data.title}</a></h3>
+          <p>{p.data.description}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- 16 常见问题 & 17 更新日志与资料核验 -->
+  <section class="section-block dual-editorial">
+    <div class="card ed-panel" aria-labelledby="sec-faq">
+      <span class="section-kicker">16 / FAQ</span>
+      <h2 id="sec-faq">常见问题解答</h2>
+      <div class="home-faq-list">
+        {homeFaqs.map((f, idx) => (
+          <details class="hf-item" open={idx === 0}>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+      <a href="/faq/" class="btn btn-ghost btn-sm" style="margin-top:12px;">查看完整 FAQ</a>
+    </div>
+
+    <div id="changelog" class="card ed-panel" aria-labelledby="sec-changelog">
+      <span class="section-kicker">17 / CHANGELOG &amp; VERIFICATION</span>
+      <h2 id="sec-changelog">更新日志与资料核验记录</h2>
+      <ul class="home-cl-list">
+        {CHANGELOG.map((item) => (
+          <li>
+            <div class="hcl-top">
+              <span class="mono">{item.date}</span>
+              <span class="badge badge-verified">{item.category}</span>
+            </div>
+            <strong>{item.title}</strong>
+            <p>{item.detail}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* 01 Pure-text Hero */
+  .hero-card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-container);
+    padding: 36px 36px 28px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  @media (max-width: 640px) {
+    .hero-card {
+      padding: 22px 18px 20px;
+    }
+  }
+
+  .hero-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(52, 120, 219, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(52, 120, 219, 0.04) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: linear-gradient(135deg, rgba(0, 0, 0, 0.6), transparent 75%);
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative;
+    max-width: 78ch;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: var(--radius-tag);
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+
+  .hero-h1 {
+    margin: 0;
+    font-size: clamp(2.05rem, 3.8vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1.18;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+  }
+
+  .hero-h1-accent {
+    color: var(--primary);
+  }
+
+  .hero-lead-sub {
+    margin: 12px 0 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .hero-desc {
+    margin: 12px 0 24px;
+    font-size: 0.98rem;
+    color: var(--text-secondary);
+    line-height: 1.78;
+    max-width: 70ch;
+  }
+
+  .hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .hero-stats {
+    position: relative;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  @media (max-width: 768px) {
+    .hero-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px;
+    border-radius: var(--radius-card);
+    background: var(--surface-secondary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+  }
+
+  .stat-item:hover {
+    border-color: var(--primary);
+  }
+
+  .stat-item strong {
+    font-size: 1.08rem;
+    color: var(--primary);
+  }
+
+  .stat-item span {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+
+  /* 03 Ranking */
+  .rank-top01 {
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    border-color: var(--primary);
+  }
+
+  .rt-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .rt-num {
+    font-size: 0.82rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: var(--radius-tag);
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .rt-left img { border-radius: 10px; }
+  .rt-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rt-title-row a { color: var(--text-primary); font-size: 1.05rem; }
+  .rt-left p { margin: 2px 0 0; font-size: 0.8rem; color: var(--text-secondary); }
+  .rt-actions { display: flex; gap: 8px; }
+
+  .rank-compact-list {
+    overflow: hidden;
+  }
+
+  .rc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .rc-row:last-child { border-bottom: 0; }
+  .rc-brand { display: flex; align-items: center; gap: 10px; min-width: 210px; }
+  .rc-rank { font-size: 0.84rem; font-weight: 700; color: var(--primary); width: 24px; }
+  .rc-brand img { border-radius: 8px; }
+  .rc-name { display: block; font-weight: 700; font-size: 0.94rem; color: var(--text-primary); }
+  .rc-portal { display: block; font-size: 0.75rem; color: var(--muted); }
+  .rc-meta { display: flex; align-items: center; gap: 10px; }
+  .rc-score { font-size: 0.76rem; color: var(--text-secondary); }
+  .rc-actions { display: flex; gap: 8px; }
+
+  /* 05 Brand Filter */
+  .home-brand-filter { padding: 20px; }
+  .hbf-bar { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .hbf-input {
+    flex: 1 1 240px;
+    padding: 8px 13px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-btn);
+    font-size: 0.88rem;
+  }
+  .hbf-tabs { display: flex; gap: 6px; }
+  .hbf-tab {
+    padding: 7px 14px;
+    border-radius: var(--radius-btn);
+    border: 1px solid var(--border);
+    background: var(--surface-secondary);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .hbf-tab.is-active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .hbf-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 900px) { .hbf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 580px) { .hbf-grid { grid-template-columns: 1fr; } }
+
+  .hbf-item {
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface-secondary);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .hbf-head { display: flex; align-items: center; gap: 10px; }
+  .hbf-head img { border-radius: 8px; }
+  .hbf-name { display: block; font-weight: 700; font-size: 0.94rem; color: var(--text-primary); }
+  .hbf-code { font-size: 0.72rem; color: var(--muted); }
+  .hbf-desc { margin: 0; font-size: 0.81rem; color: var(--text-secondary); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .hbf-foot { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 600; padding-top: 8px; border-top: 1px solid var(--border); }
+
+  /* Dual Editorial Panels */
+  .dual-editorial {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  @media (max-width: 820px) { .dual-editorial { grid-template-columns: 1fr; } }
+
+  .ed-panel { padding: 22px; }
+  .ed-panel h2 { margin: 4px 0 10px; font-size: 1.2rem; font-weight: 800; color: var(--text-primary); }
+  .ed-panel p { margin: 0 0 12px; font-size: 0.9rem; color: var(--text-secondary); }
+  .ed-list { margin: 0 0 14px; padding-left: 1.2em; display: grid; gap: 6px; font-size: 0.88rem; }
+
+  /* 08 Home Calc */
+  .home-calc {
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 1.4fr 0.8fr;
+    gap: 20px;
+    align-items: center;
+  }
+  @media (max-width: 820px) { .home-calc { grid-template-columns: 1fr; } }
+  .hc-inputs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 580px) { .hc-inputs { grid-template-columns: 1fr; } }
+  .hc-inputs label { display: flex; flex-direction: column; gap: 5px; font-size: 0.82rem; font-weight: 600; }
+  .hc-inputs input { padding: 8px 11px; border: 1px solid var(--border-strong); border-radius: var(--radius-btn); font-size: 0.92rem; }
+  .hc-output {
+    background: var(--surface-tint);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-card);
+    padding: 14px 18px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .hc-lbl { display: block; font-size: 0.74rem; color: var(--text-secondary); }
+  .hc-output strong { font-size: 1.18rem; color: var(--primary-hover); }
+
+  /* 09 Mini reviews */
+  .mini-review-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 500px) { .mini-review-links { grid-template-columns: 1fr; } }
+  .mrl-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 11px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-tag);
+    background: var(--surface-secondary);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .mrl-item:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* 11 & 12 */
+  .tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+  .k-chip {
+    padding: 6px 12px;
+    border-radius: var(--radius-tag);
+    background: var(--surface-secondary);
+    border: 1px solid var(--border);
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .k-chip:hover { border-color: var(--primary); color: var(--primary); }
+  .step-ol { margin: 0 0 14px; padding-left: 1.3em; display: grid; gap: 6px; font-size: 0.88rem; color: var(--text-secondary); }
+
+  /* 13 Clients */
+  .clients-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 960px) { .clients-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 540px) { .clients-grid { grid-template-columns: 1fr; } }
+  .cl-card { padding: 16px; color: var(--text-primary); }
+  .cl-card:hover { border-color: var(--primary); }
+  .cl-head { display: flex; align-items: center; gap: 8px; color: var(--primary); margin-bottom: 6px; }
+  .cl-head strong { color: var(--text-primary); font-size: 0.96rem; }
+  .cl-card p { margin: 0; font-size: 0.82rem; color: var(--text-secondary); }
+
+  /* 14 & 15 Topics + Latest */
+  .topics-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+  .topic-pill {
+    padding: 8px 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    color: var(--text-primary);
+  }
+  .topic-pill strong { color: var(--primary); font-size: 0.82rem; }
+  .latest-articles-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 960px) { .latest-articles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 580px) { .latest-articles-grid { grid-template-columns: 1fr; } }
+  .la-card { padding: 16px; }
+  .la-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .la-date { font-size: 0.74rem; color: var(--muted); }
+  .la-card h3 { margin: 0 0 6px; font-size: 0.98rem; line-height: 1.4; }
+  .la-card h3 a { color: var(--text-primary); }
+  .la-card p { margin: 0; font-size: 0.82rem; color: var(--text-secondary); line-height: 1.55; }
+
+  /* 16 & 17 FAQ & Changelog */
+  .home-faq-list { display: grid; gap: 8px; }
+  .hf-item { border: 1px solid var(--border); border-radius: var(--radius-tag); padding: 10px 13px; background: var(--surface-secondary); }
+  .hf-item summary { font-weight: 700; font-size: 0.9rem; cursor: pointer; color: var(--text-primary); }
+  .hf-item p { margin: 6px 0 0; font-size: 0.84rem; color: var(--text-secondary); }
+
+  .home-cl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .home-cl-list li { padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .home-cl-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .hcl-top { display: flex; align-items: center; gap: 8px; font-size: 0.74rem; color: var(--muted); margin-bottom: 3px; }
+  .home-cl-list strong { display: block; font-size: 0.9rem; color: var(--text-primary); }
+  .home-cl-list p { margin: 2px 0 0; font-size: 0.82rem; color: var(--text-secondary); }
+</style>
+
+<script>
+  // Home Brand Filter
+  const hbInput = document.getElementById('home-brand-search') as HTMLInputElement | null;
+  const hbTabs = document.querySelectorAll<HTMLButtonElement>('.hbf-tab');
+  const hbItems = document.querySelectorAll<HTMLElement>('#home-brands-grid .hbf-item');
+  let hbMode = 'all';
+
+  function filterHomeBrands() {
+    const q = (hbInput?.value || '').trim().toLowerCase();
+    hbItems.forEach((el) => {
+      const name = el.dataset.hbName || '';
+      const isTop = el.dataset.hbTop === '1';
+      const ok = (!q || name.includes(q)) && (hbMode === 'all' || isTop);
+      el.style.display = ok ? 'flex' : 'none';
+    });
+  }
+
+  hbInput?.addEventListener('input', filterHomeBrands);
+  hbTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      hbTabs.forEach((t) => t.classList.remove('is-active'));
+      tab.classList.add('is-active');
+      hbMode = tab.dataset.hb || 'all';
+      filterHomeBrands();
+    });
+  });
+
+  // Home Cost Calculator
+  const pEl = document.getElementById('hc-price') as HTMLInputElement | null;
+  const gEl = document.getElementById('hc-gb') as HTMLInputElement | null;
+  const mEl = document.getElementById('hc-mult') as HTMLInputElement | null;
+  const effOut = document.getElementById('hc-eff');
+  const unitOut = document.getElementById('hc-unit');
+
+  function calcHomeCost() {
+    const p = Math.max(0, Number(pEl?.value || 0));
+    const g = Math.max(0.1, Number(gEl?.value || 1));
+    const m = Math.max(0.1, Number(mEl?.value || 1));
+    const eff = g / m;
+    const unit = p / eff;
+    if (effOut) effOut.textContent = `${eff.toFixed(1)} GB`;
+    if (unitOut) unitOut.textContent = `¥ ${unit.toFixed(2)} / GB`;
+  }
+
+  pEl?.addEventListener('input', calcHomeCost);
+  gEl?.addEventListener('input', calcHomeCost);
+  mEl?.addEventListener('input', calcHomeCost);
+</script>

@@ -1,0 +1,219 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/layout/Breadcrumb.astro';
+import VerificationBadge from '@/components/brand/VerificationBadge.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { getRankedBrands, RANKING_METHODOLOGY } from '@/data/ranking';
+import { SEO_KEYWORDS } from '@/data/seo-keywords';
+
+const seo = SEO_KEYWORDS.find((k) => k.url === '/ranking/')!;
+const ranked = getRankedBrands();
+const topBrand = ranked[0];
+const otherBrands = ranked.slice(1);
+
+const itemListJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'jichangcom.click 机场推荐排行榜',
+  numberOfItems: ranked.length,
+  itemListElement: ranked.map((b) => ({
+    '@type': 'ListItem',
+    position: b.rank,
+    name: `${b.name}${b.englishName ? ` (${b.englishName})` : ''}`,
+    url: `https://jichangcom.click/brands/${b.slug}/`,
+  })),
+};
+---
+
+<BaseLayout title={seo.title} description={seo.description} canonical="/ranking/" jsonLd={itemListJsonLd}>
+  <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '机场排行榜' }]} />
+  <span class="section-kicker">RANKING // 12 BRANDS</span>
+  <h1 class="page-h1">{seo.h1}</h1>
+  <p class="page-lead">
+    完整展示本站收录的 12 家机场品牌。{RANKING_METHODOLOGY.disclaimer}
+  </p>
+
+  <!-- TOP 01 白色重点主推模块 -->
+  <section class="section-block">
+    <div class="card-featured top01-card">
+      <div class="top01-head">
+        <div class="top01-id">
+          <span class="rank-pill mono">TOP 01</span>
+          <img src={topBrand.logo} alt={`${topBrand.name} 展示标识`} width="52" height="52" />
+          <div>
+            <span class="badge badge-top">{topBrand.featuredLabel}</span>
+            <h2>{topBrand.name}（{topBrand.englishName}）</h2>
+          </div>
+        </div>
+        <div class="top01-actions">
+          <a href={`/brands/${topBrand.slug}/`} class="btn btn-outline btn-sm">查看深度档案</a>
+          <a href={topBrand.registerUrl} target="_blank" rel="noopener noreferrer nofollow" class="btn btn-primary btn-sm">
+            <span>前往官方入口</span>
+            <Icon name="external-link" size={14} />
+          </a>
+        </div>
+      </div>
+
+      <p class="top01-summary">{topBrand.summary}</p>
+
+      <div class="top01-grid">
+        <div class="t-cell">
+          <span class="m-label">套餐摘要</span>
+          <p>{topBrand.packageSummary.value}</p>
+          <VerificationBadge status={topBrand.packageSummary.status} />
+        </div>
+        <div class="t-cell">
+          <span class="m-label">线路资料</span>
+          <p>{topBrand.lineArchitecture.value}</p>
+          <VerificationBadge status={topBrand.lineArchitecture.status} />
+        </div>
+        <div class="t-cell">
+          <span class="m-label">流量与倍率</span>
+          <p>{topBrand.trafficQuota.value} / {topBrand.multiplierRule.value}</p>
+          <VerificationBadge status={topBrand.multiplierRule.status} />
+        </div>
+        <div class="t-cell">
+          <span class="m-label">资料透明度评分</span>
+          <p class="mono"><strong>{topBrand.transparencyScore} / 100</strong>（{topBrand.verifiedDate}）</p>
+          <VerificationBadge status="官方已确认" />
+        </div>
+      </div>
+    </div>
+
+    <!-- 02–12 紧凑排行列表 -->
+    <div class="ranking-rows">
+      {otherBrands.map((b) => (
+        <article class="card rank-row">
+          <div class="rr-left">
+            <span class="rr-num mono">{String(b.rank).padStart(2, '0')}</span>
+            <img src={b.logo} alt={`${b.name} 标识`} width="40" height="40" loading="lazy" />
+            <div>
+              <h3><a href={`/brands/${b.slug}/`}>{b.name}</a></h3>
+              <p class="rr-portal mono">{b.portalTitleObserved}</p>
+            </div>
+          </div>
+
+          <div class="rr-mid">
+            <p class="rr-summary">{b.summary}</p>
+            <div class="rr-specs">
+              <span><strong>套餐：</strong>{b.packageSummary.value}</span>
+              <span><strong>线路：</strong>{b.lineArchitecture.value}</span>
+              <span><strong>倍率：</strong>{b.multiplierRule.value}</span>
+            </div>
+          </div>
+
+          <div class="rr-right">
+            <div class="rr-status">
+              <VerificationBadge status={b.packageSummary.status} />
+              <span class="mono rr-score">透明度 {b.transparencyScore}/100</span>
+            </div>
+            <div class="rr-actions">
+              <a href={`/brands/${b.slug}/`} class="btn btn-ghost btn-sm">深度档案</a>
+              <a href={b.registerUrl} target="_blank" rel="noopener noreferrer nofollow" class="btn btn-outline btn-sm">
+                注册入口
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- 榜单评价方法与四级核验规范 -->
+  <section id="methodology" class="section-block meth-grid">
+    <div class="card p-card">
+      <span class="section-kicker">METHODOLOGY</span>
+      <h2>{RANKING_METHODOLOGY.title}</h2>
+      <p>{RANKING_METHODOLOGY.disclaimer}</p>
+      <div class="criteria-list">
+        {RANKING_METHODOLOGY.transparencyCriteria.map((c) => (
+          <div class="criteria-item">
+            <div class="c-head">
+              <strong>{c.label}</strong>
+              <span class="mono c-weight">{c.weight}</span>
+            </div>
+            <p>{c.description}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div id="verification" class="card p-card">
+      <span class="section-kicker">VERIFICATION STANDARD</span>
+      <h2>四级资料核验状态说明</h2>
+      <p>为避免将未经证实的第三方宣传直接包装成官方事实，本站所有品牌字段统一采用以下四类核验标签：</p>
+      <ul class="ver-list">
+        <li>
+          <VerificationBadge status="官方已确认" />
+          <span>来自品牌官方指定注册入口、官方门户标题或明确公开的官方规则。</span>
+        </li>
+        <li>
+          <VerificationBadge status="第三方参考" />
+          <span>来自社区或第三方评测资料，仅供参考，不作为官方最终承诺。</span>
+        </li>
+        <li>
+          <VerificationBadge status="暂待核实" />
+          <span>因官方入口为需登录的动态面板，未在公开页面读取到静态数据时标注此状态。</span>
+        </li>
+        <li>
+          <VerificationBadge status="官方未公开" />
+          <span>官方未在公开渠道披露的条款（如免费试用或具体退款细则）。</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-h1 { margin: 4px 0 10px; font-size: clamp(1.5rem, 2.5vw, 2.05rem); font-weight: 800; color: var(--text-primary); }
+  .page-lead { margin: 0; max-width: 76ch; color: var(--text-secondary); font-size: 0.96rem; }
+
+  .top01-card { padding: 24px; margin-bottom: 18px; }
+  .top01-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .top01-id { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .rank-pill { font-size: 0.85rem; font-weight: 800; padding: 5px 11px; border-radius: var(--radius-tag); background: var(--primary); color: #fff; }
+  .top01-id img { border-radius: 12px; }
+  .top01-id h2 { margin: 4px 0 0; font-size: 1.35rem; color: var(--text-primary); }
+  .top01-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .top01-summary { margin: 14px 0 18px; font-size: 0.92rem; color: var(--text-secondary); }
+
+  .top01-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 900px) { .top01-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 540px) { .top01-grid { grid-template-columns: 1fr; } }
+
+  .t-cell { background: var(--surface-secondary); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 12px; }
+  .m-label { font-size: 0.76rem; font-weight: 700; color: var(--primary); }
+  .t-cell p { margin: 5px 0 8px; font-size: 0.83rem; color: var(--text-secondary); }
+
+  .ranking-rows { display: grid; gap: 12px; }
+  .rank-row { display: grid; grid-template-columns: 210px 1fr 210px; gap: 16px; align-items: center; padding: 16px 18px; }
+  @media (max-width: 900px) { .rank-row { grid-template-columns: 1fr; gap: 12px; } }
+  .rr-left { display: flex; align-items: center; gap: 10px; }
+  .rr-num { font-size: 1.1rem; font-weight: 800; color: var(--primary); width: 26px; }
+  .rr-left img { border-radius: 10px; flex-shrink: 0; }
+  .rr-left h3 { margin: 0; font-size: 1.02rem; }
+  .rr-left h3 a { color: var(--text-primary); }
+  .rr-portal { margin: 2px 0 0; font-size: 0.73rem; color: var(--muted); }
+  .rr-summary { margin: 0 0 6px; font-size: 0.86rem; color: var(--text-secondary); }
+  .rr-specs { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 0.79rem; color: var(--muted); }
+  .rr-specs strong { color: var(--text-primary); }
+  .rr-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  @media (max-width: 900px) { .rr-right { align-items: flex-start; } }
+  .rr-status { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rr-score { font-size: 0.75rem; color: var(--text-secondary); }
+  .rr-actions { display: flex; gap: 8px; }
+
+  .meth-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+  @media (max-width: 860px) { .meth-grid { grid-template-columns: 1fr; } }
+  .p-card { padding: 22px; }
+  .p-card h2 { margin: 4px 0 10px; font-size: 1.18rem; color: var(--text-primary); }
+  .p-card p { font-size: 0.88rem; color: var(--text-secondary); }
+  .criteria-list { display: grid; gap: 10px; margin-top: 14px; }
+  .criteria-item { padding: 12px; border-radius: var(--radius-card); background: var(--surface-secondary); border: 1px solid var(--border); }
+  .c-head { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 0.9rem; color: var(--text-primary); }
+  .c-weight { color: var(--primary); font-weight: 700; }
+  .criteria-item p { margin: 0; font-size: 0.82rem; }
+  .ver-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
+  .ver-list li { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding-bottom: 10px; border-bottom: 1px solid var(--border); font-size: 0.85rem; color: var(--text-secondary); }
+  .ver-list li:last-child { border-bottom: 0; }
+</style>

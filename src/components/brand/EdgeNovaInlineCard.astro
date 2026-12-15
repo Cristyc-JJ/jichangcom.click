@@ -1,0 +1,79 @@
+---
+import { FEATURED_BRAND } from '@/data/brands';
+import Icon from '@/components/ui/Icon.astro';
+---
+
+<aside class="card-subtle inline-rec" aria-label="重点推荐品牌参考">
+  <div class="ir-left">
+    <img src={FEATURED_BRAND.logo} alt={FEATURED_BRAND.name} width="40" height="40" />
+    <div>
+      <div class="ir-meta">
+        <span class="badge badge-top">全站唯一重点主推</span>
+        <span class="mono ir-date">核验：{FEATURED_BRAND.verifiedDate}</span>
+      </div>
+      <strong>{FEATURED_BRAND.name}（{FEATURED_BRAND.englishName}）</strong>
+      <p>提供独立线路检测入口与统一档案核验，首次购买建议先选择月付测试。</p>
+    </div>
+  </div>
+  <div class="ir-actions">
+    <a href={`/brands/${FEATURED_BRAND.slug}/`} class="btn btn-outline btn-sm">查看档案</a>
+    <a href={FEATURED_BRAND.registerUrl} target="_blank" rel="noopener noreferrer nofollow" class="btn btn-primary btn-sm">
+      <span>官方入口</span>
+      <Icon name="external-link" size={14} />
+    </a>
+  </div>
+</aside>
+
+<style>
+  .inline-rec {
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .ir-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .ir-left img {
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
+  .ir-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 3px;
+  }
+
+  .ir-date {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .ir-left strong {
+    display: block;
+    font-size: 0.96rem;
+    color: var(--text-primary);
+  }
+
+  .ir-left p {
+    margin: 2px 0 0;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+  }
+
+  .ir-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+</style>

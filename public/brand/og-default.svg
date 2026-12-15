@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#0B111E"/>
+  <!-- Subtle technical grid -->
+  <g stroke="#1E293B" stroke-width="1" opacity="0.6">
+    <line x1="0" y1="105" x2="1200" y2="105"/>
+    <line x1="0" y1="210" x2="1200" y2="210"/>
+    <line x1="0" y1="315" x2="1200" y2="315"/>
+    <line x1="0" y1="420" x2="1200" y2="420"/>
+    <line x1="0" y1="525" x2="1200" y2="525"/>
+    <line x1="200" y1="0" x2="200" y2="630"/>
+    <line x1="400" y1="0" x2="400" y2="630"/>
+    <line x1="600" y1="0" x2="600" y2="630"/>
+    <line x1="800" y1="0" x2="800" y2="630"/>
+    <line x1="1000" y1="0" x2="1000" y2="630"/>
+  </g>
+  <!-- Right orbital topology illustration -->
+  <g transform="translate(900,315)">
+    <circle r="210" stroke="#1D4ED8" stroke-width="1.5" stroke-dasharray="8 6" opacity="0.5"/>
+    <circle r="155" stroke="#22D3EE" stroke-width="1.5" opacity="0.35"/>
+    <ellipse rx="210" ry="72" stroke="#22D3EE" stroke-width="1.5" opacity="0.45" transform="rotate(-18)"/>
+    <ellipse rx="210" ry="72" stroke="#10B981" stroke-width="1.5" opacity="0.35" transform="rotate(28)"/>
+    <polygon points="0,-115 100,-57 100,57 0,115 -100,57 -100,-57" stroke="#22D3EE" stroke-width="2.5" fill="rgba(29,78,216,0.12)"/>
+    <path d="M-100 -57 L0 0 L100 -57 M0 0 L0 115" stroke="#3B82F6" stroke-width="2.5"/>
+    <circle cx="0" cy="-115" r="7" fill="#3B82F6"/>
+    <circle cx="100" cy="-57" r="7" fill="#22D3EE"/>
+    <circle cx="-100" cy="-57" r="7" fill="#22D3EE"/>
+    <circle cx="0" cy="115" r="7" fill="#10B981"/>
+    <circle cx="0" cy="0" r="12" fill="#0B111E" stroke="#22D3EE" stroke-width="3"/>
+    <circle cx="0" cy="0" r="5" fill="#10B981"/>
+  </g>
+  <!-- Left editorial typography -->
+  <rect x="72" y="88" width="230" height="32" rx="16" fill="#0F294A" stroke="#22D3EE" stroke-width="1"/>
+  <text x="92" y="109" font-family="'JetBrains Mono','Consolas',monospace" font-size="14" font-weight="600" fill="#22D3EE">JICHANGCOM.CLICK // ROUTE</text>
+  <text x="72" y="215" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="56" font-weight="800" fill="#F8FAFC">机场推荐与专业评测</text>
+  <text x="72" y="280" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="30" font-weight="600" fill="#22D3EE">全球网络航线控制台</text>
+  <text x="72" y="345" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="22" fill="#94A3B8">12 家机场品牌档案 · 套餐价格对比 · 线路协议百科 · 客户端教程</text>
+  <rect x="72" y="420" width="540" height="96" rx="12" fill="#111827" stroke="#1E293B" stroke-width="1.5"/>
+  <text x="98" y="460" font-family="'JetBrains Mono','Consolas',monospace" font-size="16" fill="#10B981">TOP 01 重点推荐：边缘节点 EdgeNova</text>
+  <text x="98" y="492" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="16" fill="#CBD5E1">统一品牌数据库核验 · 透明标注信息来源与核验日期</text>
+</svg>

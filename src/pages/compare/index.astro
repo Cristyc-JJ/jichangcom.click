@@ -1,0 +1,229 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/layout/Breadcrumb.astro';
+import BrandComparator from '@/components/compare/BrandComparator.astro';
+import VerificationBadge from '@/components/brand/VerificationBadge.astro';
+import { getPackageComparisonRows } from '@/data/packages';
+import { SEO_KEYWORDS } from '@/data/seo-keywords';
+
+const seo = SEO_KEYWORDS.find((k) => k.url === '/compare/')!;
+const rows = getPackageComparisonRows();
+---
+
+<BaseLayout title={seo.title} description={seo.description} canonical="/compare/">
+  <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '套餐对比' }]} />
+  <span class="section-kicker">PACKAGE MATRIX // 12 BRANDS</span>
+  <h1 class="page-h1">{seo.h1}</h1>
+  <p class="page-lead">
+    统一从品牌数据库读取 12 家机场的周期套餐、流量配额、倍率规则与设备并发政策。支持勾选 2–5 家品牌进行横向对比，并使用下方单价核算器折算真实每 GB 成本。
+  </p>
+
+  <div class="anchor-tabs" aria-label="对比维度跳转">
+    <a href="#monthly" class="a-tab">月付对比</a>
+    <a href="#quarterly" class="a-tab">季付对比</a>
+    <a href="#halfyear" class="a-tab">半年付对比</a>
+    <a href="#annual" class="a-tab">年付对比</a>
+    <a href="#traffic" class="a-tab">流量规格对比</a>
+    <a href="#multiplier" class="a-tab">倍率对比</a>
+    <a href="#devices" class="a-tab">设备并发对比</a>
+  </div>
+
+  <!-- 交互式 2-5 家品牌对比器 -->
+  <section class="section-block">
+    <BrandComparator />
+  </section>
+
+  <!-- 真实流量单价核算器 -->
+  <section class="section-block">
+    <div class="card calc-box">
+      <div class="calc-head">
+        <div>
+          <span class="section-kicker">CALCULATOR</span>
+          <h2>机场套餐真实流量单价核算器</h2>
+          <p>登录目标机场控制台看到实时标价后，填入下方参数即可算出“扣除倍率后的真实每 GB 成本”。</p>
+        </div>
+        <div class="calc-result">
+          <span class="mono">折算每 GB 成本</span>
+          <strong id="calc-output" class="mono">¥ 0.20 / GB</strong>
+          <span id="calc-effective" class="mono">有效可用流量：100.0 GB</span>
+        </div>
+      </div>
+
+      <div class="calc-inputs">
+        <label>
+          <span>套餐价格（元/周期）</span>
+          <input type="number" id="c-price" value="20" min="1" step="0.5" />
+        </label>
+        <label>
+          <span>标称流量（GB）</span>
+          <input type="number" id="c-gb" value="100" min="1" step="10" />
+        </label>
+        <label>
+          <span>主力节点倍率（如 1x / 2x / 3x）</span>
+          <input type="number" id="c-mult" value="1" min="0.1" step="0.1" />
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- 全量 12 家套餐总表 -->
+  <section id="monthly" class="section-block">
+    <div id="quarterly"></div>
+    <div id="halfyear"></div>
+    <div id="annual"></div>
+    <div id="traffic"></div>
+    <div id="multiplier"></div>
+    <div id="devices"></div>
+
+    <div class="compare-controls">
+      <input type="search" id="cmp-search" class="cmp-input" placeholder="筛选品牌名称（如：边缘节点、光年梯）..." />
+      <label class="cmp-check">
+        <input type="checkbox" id="cmp-only-top" />
+        <span>仅看重点主推（边缘节点）</span>
+      </label>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table" id="compare-table">
+        <thead>
+          <tr>
+            <th>排名</th>
+            <th>机场品牌</th>
+            <th>月付 / 季付 / 半年 / 年付</th>
+            <th>流量配额与重置周期</th>
+            <th>倍率与设备并发</th>
+            <th>核验状态</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr data-brand={r.name.toLowerCase()} data-top={r.isFeaturedTop ? '1' : '0'}>
+              <td class="mono"><strong>{String(r.rank).padStart(2, '0')}</strong></td>
+              <td>
+                <a href={`/brands/${r.slug}/`} class="b-link">
+                  {r.name}{r.englishName ? ` ${r.englishName}` : ''}
+                </a>
+                {r.isFeaturedTop && <span class="badge badge-top" style="margin-left:6px;">主推</span>}
+              </td>
+              <td>
+                <div class="cell-stack">
+                  <span>月付：{r.monthlyPrice}</span>
+                  <span>季/半年/年：{r.quarterlyPrice}</span>
+                </div>
+              </td>
+              <td>
+                <div class="cell-stack">
+                  <span>配额：{r.trafficQuota}</span>
+                  <span>周期：{r.trafficResetCycle}</span>
+                </div>
+              </td>
+              <td>
+                <div class="cell-stack">
+                  <span>倍率：{r.multiplierRule}</span>
+                  <span>并发：{r.deviceConcurrency}</span>
+                </div>
+              </td>
+              <td><VerificationBadge status={r.monthlyStatus} /></td>
+              <td>
+                <div class="row-actions">
+                  <a href={`/brands/${r.slug}/`} class="btn btn-ghost btn-sm">档案</a>
+                  <a href={r.registerUrl} target="_blank" rel="noopener noreferrer nofollow" class="btn btn-primary btn-sm">
+                    注册
+                  </a>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-h1 { margin: 4px 0 10px; font-size: clamp(1.5rem, 2.5vw, 2.05rem); font-weight: 800; color: var(--text-primary); }
+  .page-lead { margin: 0 0 16px; max-width: 76ch; color: var(--text-secondary); font-size: 0.95rem; }
+
+  .anchor-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .a-tab {
+    padding: 5px 12px;
+    border-radius: var(--radius-tag);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+  .a-tab:hover { border-color: var(--primary); color: var(--primary); }
+
+  .calc-box { padding: 22px; }
+  .calc-head { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 16px; }
+  .calc-head h2 { margin: 4px 0 6px; font-size: 1.18rem; color: var(--text-primary); }
+  .calc-head p { margin: 0; font-size: 0.86rem; color: var(--text-secondary); }
+
+  .calc-result {
+    background: var(--surface-tint);
+    border: 1px solid var(--border-primary);
+    padding: 13px 18px;
+    border-radius: var(--radius-card);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 210px;
+  }
+  .calc-result span { font-size: 0.74rem; color: var(--text-secondary); }
+  .calc-result strong { font-size: 1.35rem; color: var(--primary-hover); }
+
+  .calc-inputs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 720px) { .calc-inputs { grid-template-columns: 1fr; } }
+  .calc-inputs label { display: flex; flex-direction: column; gap: 5px; font-size: 0.82rem; font-weight: 600; }
+  .calc-inputs input { padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-btn); font-size: 0.92rem; }
+
+  .compare-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .cmp-input { padding: 8px 13px; border: 1px solid var(--border-strong); border-radius: var(--radius-btn); min-width: 240px; flex: 1 1 240px; max-width: 400px; }
+  .cmp-check { display: inline-flex; align-items: center; gap: 8px; font-size: 0.86rem; font-weight: 600; cursor: pointer; }
+  .b-link { font-weight: 700; color: var(--text-primary); }
+  .cell-stack { display: flex; flex-direction: column; gap: 3px; font-size: 0.81rem; color: var(--text-secondary); }
+  .row-actions { display: flex; gap: 6px; }
+</style>
+
+<script>
+  const priceEl = document.getElementById('c-price') as HTMLInputElement | null;
+  const gbEl = document.getElementById('c-gb') as HTMLInputElement | null;
+  const multEl = document.getElementById('c-mult') as HTMLInputElement | null;
+  const outEl = document.getElementById('calc-output');
+  const effEl = document.getElementById('calc-effective');
+
+  function updateCalc() {
+    const p = Math.max(0, Number(priceEl?.value || 0));
+    const gb = Math.max(0.1, Number(gbEl?.value || 1));
+    const m = Math.max(0.1, Number(multEl?.value || 1));
+    const effectiveGb = gb / m;
+    const unit = p / effectiveGb;
+    if (outEl) outEl.textContent = `¥ ${unit.toFixed(2)} / GB`;
+    if (effEl) effEl.textContent = `有效可用流量：${effectiveGb.toFixed(1)} GB`;
+  }
+
+  priceEl?.addEventListener('input', updateCalc);
+  gbEl?.addEventListener('input', updateCalc);
+  multEl?.addEventListener('input', updateCalc);
+
+  const cmpSearch = document.getElementById('cmp-search') as HTMLInputElement | null;
+  const cmpOnlyTop = document.getElementById('cmp-only-top') as HTMLInputElement | null;
+  const cmpRows = document.querySelectorAll<HTMLTableRowElement>('#compare-table tbody tr');
+
+  function filterCompare() {
+    const q = (cmpSearch?.value || '').trim().toLowerCase();
+    const onlyTop = Boolean(cmpOnlyTop?.checked);
+    cmpRows.forEach((tr) => {
+      const name = tr.dataset.brand || '';
+      const isTop = tr.dataset.top === '1';
+      const show = (!q || name.includes(q)) && (!onlyTop || isTop);
+      tr.style.display = show ? '' : 'none';
+    });
+  }
+
+  cmpSearch?.addEventListener('input', filterCompare);
+  cmpOnlyTop?.addEventListener('change', filterCompare);
+</script>

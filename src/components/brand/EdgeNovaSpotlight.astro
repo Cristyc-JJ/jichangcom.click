@@ -1,0 +1,215 @@
+---
+import { FEATURED_BRAND } from '@/data/brands';
+import VerificationBadge from '@/components/brand/VerificationBadge.astro';
+import Icon from '@/components/ui/Icon.astro';
+---
+
+<section class="section-block" aria-labelledby="edgenova-spotlight-title">
+  <div class="card-featured spotlight-card">
+    <div class="sp-head">
+      <div class="sp-brand">
+        <img
+          src={FEATURED_BRAND.logo}
+          alt={`${FEATURED_BRAND.name} ${FEATURED_BRAND.englishName} 展示标识`}
+          width="58"
+          height="58"
+        />
+        <div>
+          <div class="sp-badges">
+            <span class="badge badge-top">TOP 01 · {FEATURED_BRAND.featuredLabel}</span>
+            <span class="mono sp-code">{FEATURED_BRAND.code}</span>
+            <VerificationBadge status="官方已确认" />
+          </div>
+          <h2 id="edgenova-spotlight-title">
+            {FEATURED_BRAND.name}（{FEATURED_BRAND.englishName}）
+          </h2>
+          <p class="sp-logo-note">{FEATURED_BRAND.logoNote}</p>
+        </div>
+      </div>
+
+      <div class="sp-actions">
+        <a href={`/brands/${FEATURED_BRAND.slug}/`} class="btn btn-outline">
+          <Icon name="file-text" size={16} />
+          <span>深度档案</span>
+        </a>
+        <a
+          href={FEATURED_BRAND.registerUrl}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          class="btn btn-primary"
+        >
+          <span>前往官方入口</span>
+          <Icon name="external-link" size={15} />
+        </a>
+      </div>
+    </div>
+
+    <p class="sp-summary">{FEATURED_BRAND.summary}</p>
+
+    <div class="sp-specs">
+      <div class="sp-spec">
+        <div class="sp-spec-top">
+          <span>套餐资料摘要</span>
+          <VerificationBadge status={FEATURED_BRAND.packageSummary.status} />
+        </div>
+        <p>{FEATURED_BRAND.packageSummary.value}</p>
+      </div>
+
+      <div class="sp-spec">
+        <div class="sp-spec-top">
+          <span>线路资料</span>
+          <VerificationBadge status={FEATURED_BRAND.lineArchitecture.status} />
+        </div>
+        <p>{FEATURED_BRAND.lineArchitecture.value}</p>
+      </div>
+
+      <div class="sp-spec">
+        <div class="sp-spec-top">
+          <span>流量信息</span>
+          <VerificationBadge status={FEATURED_BRAND.trafficQuota.status} />
+        </div>
+        <p>{FEATURED_BRAND.trafficQuota.value}</p>
+      </div>
+
+      <div class="sp-spec">
+        <div class="sp-spec-top">
+          <span>倍率信息</span>
+          <VerificationBadge status={FEATURED_BRAND.multiplierRule.status} />
+        </div>
+        <p>{FEATURED_BRAND.multiplierRule.value}</p>
+      </div>
+
+      <div class="sp-spec">
+        <div class="sp-spec-top">
+          <span>设备政策</span>
+          <VerificationBadge status={FEATURED_BRAND.deviceConcurrency.status} />
+        </div>
+        <p>{FEATURED_BRAND.deviceConcurrency.value}</p>
+      </div>
+
+      <div class="sp-spec">
+        <div class="sp-spec-top">
+          <span>核验日期与入口</span>
+          <VerificationBadge status="官方已确认" />
+        </div>
+        <p class="mono">{FEATURED_BRAND.registerDomain}（{FEATURED_BRAND.verifiedDate}）</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .spotlight-card {
+    padding: 26px;
+  }
+
+  @media (max-width: 640px) {
+    .spotlight-card {
+      padding: 18px 16px;
+    }
+  }
+
+  .sp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sp-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .sp-brand img {
+    border-radius: 14px;
+    flex-shrink: 0;
+  }
+
+  .sp-badges {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 5px;
+  }
+
+  .sp-code {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  .sp-brand h2 {
+    margin: 0;
+    font-size: clamp(1.25rem, 2vw, 1.55rem);
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+
+  .sp-logo-note {
+    margin: 2px 0 0;
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+
+  .sp-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .sp-summary {
+    margin: 16px 0 20px;
+    font-size: 0.94rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  .sp-specs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  @media (max-width: 900px) {
+    .sp-specs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 580px) {
+    .sp-specs {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .sp-spec {
+    background: var(--surface-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 13px 14px;
+  }
+
+  .sp-spec-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .sp-spec p {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+</style>

@@ -1,0 +1,63 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/layout/Breadcrumb.astro';
+import { SEO_KEYWORDS } from '@/data/seo-keywords';
+
+const seo = SEO_KEYWORDS.find((k) => k.url === '/stability/')!;
+---
+
+<BaseLayout title={seo.title} description={seo.description} canonical="/stability/">
+  <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '高速与稳定' }]} />
+  <span class="section-kicker">PERFORMANCE METRICS</span>
+  <h1 class="page-h1">{seo.h1}</h1>
+  <p class="page-lead">
+    “快”和“稳”是两项不同的网络指标。本页拆解延迟、抖动、丢包率与带宽吞吐的真实含义，并提供一套不依赖营销话术的自测验证方法。
+  </p>
+
+  <section class="section-block metrics-grid">
+    <article class="card m-card">
+      <span class="mono m-num">01 / LATENCY</span>
+      <h2>延迟（RTT）</h2>
+      <p>数据包从本地设备到达目标节点再返回的时间（单位 ms）。决定网页首屏响应、SSH 交互与即时通讯手感。香港/日本节点通常低于欧美节点，但这与物理距离直接相关，并非“越近就一定不卡”。</p>
+    </article>
+    <article class="card m-card">
+      <span class="mono m-num">02 / JITTER</span>
+      <h2>抖动（Jitter）</h2>
+      <p>连续多次测得延迟的波动幅度。即使平均延迟只有 50ms，若晚高峰抖动在 40ms–300ms 之间剧烈跳动，语音通话与在线会议仍会频繁卡顿。</p>
+    </article>
+    <article class="card m-card">
+      <span class="mono m-num">03 / PACKET LOSS</span>
+      <h2>丢包率（Loss）</h2>
+      <p>传输过程中未能到达对端的数据包比例。丢包超过 1%–3% 时，TCP 重传会急剧拉低单线程下载速度，远比高延迟更影响观看 4K 视频与拉取代码仓库。</p>
+    </article>
+    <article class="card m-card">
+      <span class="mono m-num">04 / THROUGHPUT</span>
+      <h2>晚高峰带宽（20:00–23:00）</h2>
+      <p>凌晨 3 点的测速截图没有参考价值。真正决定体验的是工作日及周末晚 20:00–23:00 跨网拥塞时段下，您本地电信/联通/移动宽带的实际可用带宽。</p>
+    </article>
+  </section>
+
+  <section class="section-block card prose-box prose">
+    <h2>第一个月该如何科学测试一个新机场？</h2>
+    <ol>
+      <li><strong>先买最短周期（通常为月付）</strong>：在未验证自己家庭宽带与手机 5G 网络下的实际表现前，不要直接购买年付套餐。</li>
+      <li><strong>分时段观察 7 天</strong>：分别在工作日午间、晚高峰 21:00 以及周末测试香港、日本、新加坡、美国各 1–2 个主力节点。</li>
+      <li><strong>区分节点问题与本地问题</strong>：若所有节点同时超时，先检查本地系统代理/TUN 冲突、系统时间误差或订阅是否过期，再联系面板工单。</li>
+      <li><strong>核对流量扣费与倍率</strong>：连续使用 2 天后，登录控制面板核对已用流量是否与客户端统计一致，确认是否存在未留意的 2x/3x 高倍率节点。</li>
+    </ol>
+    <p>延伸阅读：<a href="/blog/delay-jitter-loss-speed-difference/">延迟、抖动、丢包和速度的区别</a> · <a href="/recommendation/">返回机场推荐专题</a></p>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-h1 { margin: 4px 0 10px; font-size: clamp(1.5rem, 2.5vw, 2.05rem); font-weight: 800; color: var(--text-primary); }
+  .page-lead { margin: 0; max-width: 76ch; color: var(--text-secondary); font-size: 0.95rem; }
+  .metrics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 720px) { .metrics-grid { grid-template-columns: 1fr; } }
+  .m-card { padding: 20px; }
+  .m-num { font-size: 0.75rem; color: var(--primary); font-weight: 700; }
+  .m-card h2 { margin: 5px 0 8px; font-size: 1.1rem; color: var(--text-primary); }
+  .m-card p { margin: 0; font-size: 0.88rem; color: var(--text-secondary); }
+  .prose-box { padding: 24px; }
+  .prose-box h2 { margin-top: 0; }
+</style>

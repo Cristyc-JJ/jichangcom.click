@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 52" fill="none">
+  <defs>
+    <linearGradient id="jc-h-grad" x1="6" y1="6" x2="46" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="60%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <!-- Mark -->
+  <circle cx="26" cy="26" r="20" stroke="#1D4ED8" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.4"/>
+  <polygon points="26,8 42,17 42,35 26,44 10,35 10,17" stroke="url(#jc-h-grad)" stroke-width="2.2" stroke-linejoin="round" fill="rgba(29,78,216,0.06)"/>
+  <path d="M10 17 L26 26 L42 17" stroke="#06B6D4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M26 26 L26 44" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="26" cy="8" r="2.4" fill="#1D4ED8"/>
+  <circle cx="42" cy="17" r="2.4" fill="#06B6D4"/>
+  <circle cx="10" cy="17" r="2.4" fill="#06B6D4"/>
+  <circle cx="26" cy="26" r="3.8" fill="#0B111E" stroke="#06B6D4" stroke-width="2"/>
+  <circle cx="26" cy="26" r="1.4" fill="#10B981"/>
+  <!-- Wordmark -->
+  <text x="58" y="27" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="21" font-weight="800" fill="#0B111E" letter-spacing="1.5">机场</text>
+  <text x="106" y="26" font-family="'JetBrains Mono','Consolas',monospace" font-size="11.5" font-weight="600" fill="#1D4ED8" letter-spacing="0.4">JICHANGCOM.CLICK</text>
+  <text x="58" y="42" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="10.5" font-weight="500" fill="#475569" letter-spacing="0.6">全球网络航线控制台 · 专业机场评测</text>
+</svg>

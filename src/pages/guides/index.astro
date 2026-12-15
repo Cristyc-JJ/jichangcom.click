@@ -1,0 +1,85 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/layout/Breadcrumb.astro';
+import { SEO_KEYWORDS } from '@/data/seo-keywords';
+
+const seo = SEO_KEYWORDS.find((k) => k.url === '/guides/')!;
+
+const platforms = [
+  { id: 'windows', name: 'Windows 桌面端', client: 'Clash Verge Rev / Mihomo Party', tip: '开启系统代理或 TUN 模式（需管理员权限），注意关闭浏览器多余扩展冲突。', link: '/blog/windows-airport-subscription-import/' },
+  { id: 'macos', name: 'macOS 桌面端', client: 'Clash Verge Rev / Mihomo / Sing-box', tip: 'Apple Silicon 优先选择原生 arm64 安装包；首次开启 TUN 需授权系统网络扩展。', link: '/blog/macos-airport-subscription-import/' },
+  { id: 'ios', name: 'iOS 移动端', client: 'Shadowrocket（小火箭）/ sing-box', tip: '需使用非大陆区 Apple ID 下载正版客户端；开启后台刷新或按需连接提升体验。', link: '/blog/ios-airport-subscription-import/' },
+  { id: 'android', name: 'Android 移动端', client: 'Clash Meta for Android / sing-box', tip: '在系统电池管理中关闭省电限制并锁定后台，避免锁屏断连。', link: '/blog/android-airport-subscription-import/' },
+];
+
+const clients = [
+  { id: 'clash-verge-rev', name: 'Clash Verge Rev', desc: '基于 Tauri + Mihomo 内核的开源跨平台客户端，界面清爽、规则覆写能力强。', link: '/blog/clash-verge-rev-subscription-guide/' },
+  { id: 'mihomo', name: 'Mihomo 内核', desc: '原 Clash.Meta 延续内核，完整支持 VLESS Reality、Hysteria2、TUIC 等现代协议。', link: '/blog/mihomo-config-subscription-guide/' },
+  { id: 'shadowrocket', name: 'Shadowrocket', desc: 'iOS 平台装机量极高的轻量客户端，支持扫码、剪贴板识别与一键导入订阅。', link: '/blog/shadowrocket-subscription-guide/' },
+  { id: 'sing-box', name: 'sing-box', desc: '新一代高性能通用代理平台，统一支持桌面端与移动端 JSON 配置与多协议栈。', link: '/blog/sing-box-subscription-guide/' },
+];
+---
+
+<BaseLayout title={seo.title} description={seo.description} canonical="/guides/">
+  <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '使用教程' }]} />
+  <span class="section-kicker">CLIENT GUIDES // MULTI-PLATFORM</span>
+  <h1 class="page-h1">{seo.h1}</h1>
+  <p class="page-lead">
+    覆盖 Windows、macOS、iOS、Android 四大平台与 Clash Verge Rev、Mihomo、Shadowrocket、sing-box 四大主流客户端的订阅导入与排错指南。
+  </p>
+
+  <section class="section-block">
+    <h2 class="sub-h2">按操作系统选择</h2>
+    <div class="grid-2">
+      {platforms.map((p) => (
+        <article id={p.id} class="card g-card">
+          <h3>{p.name}</h3>
+          <p class="g-client mono">推荐客户端：{p.client}</p>
+          <p>{p.tip}</p>
+          <a href={p.link} class="g-link">查看详细步骤 →</a>
+        </article>
+      ))}
+    </div>
+
+    <h2 class="sub-h2" style="margin-top: 32px;">按客户端内核选择</h2>
+    <div class="grid-2">
+      {clients.map((c) => (
+        <article id={c.id} class="card g-card">
+          <h3>{c.name}</h3>
+          <p>{c.desc}</p>
+          <a href={c.link} class="g-link">阅读 {c.name} 订阅教程 →</a>
+        </article>
+      ))}
+    </div>
+
+    <h2 class="sub-h2" style="margin-top: 32px;">订阅导入、更新与故障排查</h2>
+    <div class="grid-3">
+      <article id="import" class="card g-card">
+        <h3>订阅导入</h3>
+        <p>在机场面板点击“复制订阅链接”，粘贴至客户端「订阅 / Profiles」栏并点击下载，切勿手动逐条复制节点。</p>
+      </article>
+      <article id="update" class="card g-card">
+        <h3>订阅更新</h3>
+        <p>建议在客户端设置 12–24 小时自动更新订阅；当机场新增节点或更换入口 IP 时，手动点一次“更新订阅”即可同步。</p>
+      </article>
+      <article id="troubleshoot" class="card g-card">
+        <h3>故障排查</h3>
+        <p>若全部节点超时：1）校准设备系统时间（误差需小于 60 秒）；2）确认套餐未到期或流量未耗尽；3）关闭其他并发代理软件或浏览器插件。</p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-h1 { margin: 4px 0 10px; font-size: clamp(1.5rem, 2.5vw, 2.05rem); font-weight: 800; color: var(--text-primary); }
+  .page-lead { margin: 0; max-width: 76ch; color: var(--text-secondary); font-size: 0.95rem; }
+  .sub-h2 { margin: 0 0 14px; font-size: 1.22rem; font-weight: 800; color: var(--text-primary); }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 768px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  .g-card { padding: 18px; scroll-margin-top: calc(var(--header-height) + 20px); }
+  .g-card h3 { margin: 0 0 6px; font-size: 1.04rem; color: var(--text-primary); }
+  .g-client { font-size: 0.76rem; color: var(--primary); margin: 0 0 7px; font-weight: 700; }
+  .g-card p { margin: 0 0 10px; font-size: 0.86rem; color: var(--text-secondary); }
+  .g-link { font-size: 0.84rem; font-weight: 700; }
+</style>

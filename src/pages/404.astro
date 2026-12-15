@@ -1,0 +1,24 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="页面未找到 (404) | 机场 jichangcom.click"
+  description="您访问的页面不存在或已移动，请返回机场推荐首页或通过全站搜索查找所需内容。"
+  noindex={true}
+>
+  <section class="section">
+    <div class="container" style="text-align:center; padding-block: 48px;">
+      <p class="mono" style="color:var(--cobalt); font-weight:700; font-size:0.9rem;">ERROR 404 // ROUTE NOT FOUND</p>
+      <h1 style="font-size:2rem; margin:8px 0 12px;">未找到该航线页面</h1>
+      <p style="color:var(--ink-secondary); max-width:52ch; margin:0 auto 24px;">
+        您访问的链接可能已调整或输入有误。您可以返回首页、查看 12 家机场排行榜，或使用右上角搜索功能。
+      </p>
+      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+        <a href="/" class="btn btn-primary">返回首页</a>
+        <a href="/ranking/" class="btn btn-outline">查看机场排行榜</a>
+        <a href="/brands/" class="btn btn-outline">浏览品牌档案</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

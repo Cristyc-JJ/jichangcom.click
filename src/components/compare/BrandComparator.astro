@@ -1,0 +1,237 @@
+---
+import { BRANDS } from '@/data/brands';
+
+const defaultSlugs = ['edgenova', 'jilianyun', 'guangnianti'];
+---
+
+<div class="card comparator-box" id="brand-comparator">
+  <div class="cmp-top">
+    <div>
+      <h3>选择 2–5 家机场品牌进行横向对比</h3>
+      <p>勾选下方品牌即可实时切换对比列，所有未公开静态字段均标注为“暂待面板内实时核实”，不虚构价格。</p>
+    </div>
+    <span class="mono cmp-counter" id="cmp-count-label">已选 3 / 5 家</span>
+  </div>
+
+  <div class="cmp-selector" role="group" aria-label="选择要对比的机场品牌">
+    {BRANDS.map((b) => (
+      <label class="cmp-chip">
+        <input
+          type="checkbox"
+          class="cmp-brand-cb"
+          value={b.slug}
+          checked={defaultSlugs.includes(b.slug)}
+        />
+        <span>{String(b.rank).padStart(2, '0')} {b.name}</span>
+      </label>
+    ))}
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table" id="dynamic-compare-table">
+      <thead>
+        <tr id="cmp-thead-row">
+          <th>对比维度</th>
+          {BRANDS.filter((b) => defaultSlugs.includes(b.slug)).map((b) => (
+            <th data-col={b.slug}>{b.name}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody id="cmp-tbody">
+        <tr>
+          <td><strong>月付价格</strong></td>
+          {BRANDS.filter((b) => defaultSlugs.includes(b.slug)).map((b) => (
+            <td data-col={b.slug}>{b.monthlyPrice.value}</td>
+          ))}
+        </tr>
+        <tr>
+          <td><strong>季付 / 半年 / 年付</strong></td>
+          {BRANDS.filter((b) => defaultSlugs.includes(b.slug)).map((b) => (
+            <td data-col={b.slug}>{b.quarterlyPrice.value}</td>
+          ))}
+        </tr>
+        <tr>
+          <td><strong>流量配额与周期</strong></td>
+          {BRANDS.filter((b) => defaultSlugs.includes(b.slug)).map((b) => (
+            <td data-col={b.slug}>{b.trafficQuota.value}</td>
+          ))}
+        </tr>
+        <tr>
+          <td><strong>倍率规则</strong></td>
+          {BRANDS.filter((b) => defaultSlugs.includes(b.slug)).map((b) => (
+            <td data-col={b.slug}>{b.multiplierRule.value}</td>
+          ))}
+        </tr>
+        <tr>
+          <td><strong>线路架构</strong></td>
+          {BRANDS.filter((b) => defaultSlugs.includes(b.slug)).map((b) => (
+            <td data-col={b.slug}>{b.lineArchitecture.value}</td>
+          ))}
+        </tr>
+        <tr>
+          <td><strong>并发设备</strong></td>
+          {BRANDS.filter((b) => defaultSlugs.includes(b.slug)).map((b) => (
+            <td data-col={b.slug}>{b.deviceConcurrency.value}</td>
+          ))}
+        </tr>
+        <tr>
+          <td><strong>优惠码 / 邀请参数</strong></td>
+          {BRANDS.filter((b) => defaultSlugs.includes(b.slug)).map((b) => (
+            <td data-col={b.slug}>{b.couponCode.value}</td>
+          ))}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script define:vars={{ brandsJson: JSON.stringify(BRANDS.map((b) => ({
+  slug: b.slug,
+  name: b.name,
+  monthly: b.monthlyPrice.value,
+  quarterly: b.quarterlyPrice.value,
+  halfYear: b.halfYearPrice.value,
+  annual: b.annualPrice.value,
+  traffic: b.trafficQuota.value,
+  multiplier: b.multiplierRule.value,
+  line: b.lineArchitecture.value,
+  devices: b.deviceConcurrency.value,
+  coupon: b.couponCode.value,
+  registerUrl: b.registerUrl,
+}))) }}>
+  const allBrands = JSON.parse(brandsJson);
+  const checkboxes = document.querySelectorAll('.cmp-brand-cb');
+  const countLabel = document.getElementById('cmp-count-label');
+  const theadRow = document.getElementById('cmp-thead-row');
+  const tbody = document.getElementById('cmp-tbody');
+
+  function renderTable() {
+    const selectedSlugs = Array.from(checkboxes)
+      .filter((cb) => cb.checked)
+      .map((cb) => cb.value);
+
+    if (countLabel) {
+      countLabel.textContent = `已选 ${selectedSlugs.length} / 5 家`;
+    }
+
+    const selected = allBrands.filter((b) => selectedSlugs.includes(b.slug));
+    if (!theadRow || !tbody) return;
+
+    theadRow.innerHTML =
+      '<th>对比维度</th>' +
+      selected
+        .map((b) => `<th><a href="/brands/${b.slug}/">${b.name}</a></th>`)
+        .join('');
+
+    const dims = [
+      { label: '月付价格', key: 'monthly' },
+      { label: '季付价格', key: 'quarterly' },
+      { label: '半年付价格', key: 'halfYear' },
+      { label: '年付价格', key: 'annual' },
+      { label: '流量规格', key: 'traffic' },
+      { label: '倍率规则', key: 'multiplier' },
+      { label: '线路架构', key: 'line' },
+      { label: '并发设备', key: 'devices' },
+      { label: '优惠码 / 邀请参数', key: 'coupon' },
+    ];
+
+    tbody.innerHTML =
+      dims
+        .map(
+          (d) =>
+            `<tr><td><strong>${d.label}</strong></td>` +
+            selected.map((b) => `<td>${b[d.key]}</td>`).join('') +
+            '</tr>'
+        )
+        .join('') +
+      `<tr><td><strong>操作入口</strong></td>` +
+      selected
+        .map(
+          (b) =>
+            `<td><a href="${b.registerUrl}" target="_blank" rel="noopener noreferrer nofollow" class="btn btn-primary btn-sm">注册入口</a></td>`
+        )
+        .join('') +
+      '</tr>';
+  }
+
+  checkboxes.forEach((cb) => {
+    cb.addEventListener('change', () => {
+      const checked = Array.from(checkboxes).filter((x) => x.checked);
+      if (checked.length > 5) {
+        cb.checked = false;
+        return;
+      }
+      if (checked.length < 2) {
+        cb.checked = true;
+        return;
+      }
+      renderTable();
+    });
+  });
+
+  renderTable();
+</script>
+
+<style>
+  .comparator-box {
+    padding: 22px;
+  }
+
+  .cmp-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .cmp-top h3 {
+    margin: 0 0 4px;
+    font-size: 1.08rem;
+    color: var(--text-primary);
+  }
+
+  .cmp-top p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+  }
+
+  .cmp-counter {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: var(--radius-tag);
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .cmp-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .cmp-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: var(--radius-tag);
+    border: 1px solid var(--border);
+    background: var(--surface-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .cmp-chip:has(input:checked) {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-hover);
+  }
+</style>

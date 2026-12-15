@@ -1,0 +1,266 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/layout/Breadcrumb.astro';
+import VerificationBadge from '@/components/brand/VerificationBadge.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { BRANDS, type AirportBrand } from '@/data/brands';
+
+export function getStaticPaths() {
+  return BRANDS.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+interface Props {
+  brand: AirportBrand;
+}
+
+const { brand } = Astro.props;
+const title = `${brand.name}${brand.englishName ? `（${brand.englishName}）` : ''}机场评测与品牌档案：套餐、入口与核验记录 | 机场`;
+const description = `${brand.name}（编号 ${brand.code}）官方指定注册入口、套餐核验状态、倍率与设备限制核查清单及常见问题解答。核验日期：${brand.verifiedDate}。`;
+
+const faqSchema =
+  brand.faqs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: brand.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: f.answer,
+          },
+        })),
+      }
+    : undefined;
+
+const rows = [
+  { label: '品牌定位', field: brand.positioning },
+  { label: '套餐摘要', field: brand.packageSummary },
+  { label: '月付价格', field: brand.monthlyPrice },
+  { label: '季付价格', field: brand.quarterlyPrice },
+  { label: '半年付价格', field: brand.halfYearPrice },
+  { label: '年付价格', field: brand.annualPrice },
+  { label: '一次性套餐', field: brand.oneTimePackage },
+  { label: '流量配额', field: brand.trafficQuota },
+  { label: '流量刷新周期', field: brand.trafficResetCycle },
+  { label: '流量倍率', field: brand.multiplierRule },
+  { label: '线路架构', field: brand.lineArchitecture },
+  { label: '节点地区', field: brand.nodeRegions },
+  { label: '协议支持', field: brand.protocols },
+  { label: '客户端支持', field: brand.clientSupport },
+  { label: '设备并发', field: brand.deviceConcurrency },
+  { label: '试用政策', field: brand.trialPolicy },
+  { label: '退款规则', field: brand.refundPolicy },
+  { label: '优惠码 / 邀请参数', field: brand.couponCode },
+];
+
+const adjacentBrands = BRANDS.filter((b) => b.slug !== brand.slug).slice(0, 5);
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={`/brands/${brand.slug}/`}
+  jsonLd={faqSchema}
+>
+  <Breadcrumb
+    items={[
+      { label: '首页', href: '/' },
+      { label: '品牌档案', href: '/brands/' },
+      { label: brand.name },
+    ]}
+  />
+
+  <div class={`${brand.isFeaturedTop ? 'card-featured' : 'card'} brand-hero`}>
+    <div class="bh-left">
+      <img src={brand.logo} alt={`${brand.name} 标识`} width="64" height="64" />
+      <div>
+        <div class="bh-badges">
+          <span class="mono bh-code">RANK #{String(brand.rank).padStart(2, '0')} · {brand.code}</span>
+          {brand.isFeaturedTop && <span class="badge badge-top">{brand.featuredLabel}</span>}
+          <span class="mono bh-score">透明度 {brand.transparencyScore}/100</span>
+        </div>
+        <h1>{brand.name}{brand.englishName ? `（${brand.englishName}）` : ''} 品牌深度档案</h1>
+        <p class="bh-logo-note">{brand.logoNote}</p>
+      </div>
+    </div>
+
+    <div class="bh-actions">
+      <a href={brand.registerUrl} target="_blank" rel="noopener noreferrer nofollow" class="btn btn-primary">
+        <span>官方指定入口</span>
+        <Icon name="external-link" size={15} />
+      </a>
+      <a href="/compare/" class="btn btn-outline">横向对比</a>
+    </div>
+  </div>
+
+  <div class="detail-layout">
+    <div class="detail-main">
+      <div class="card block-card">
+        <h2>品牌简介、定位与特点</h2>
+        <p>{brand.summary}</p>
+        <ul class="feature-list">
+          {brand.features.value.map((f) => (
+            <li>{f}</li>
+          ))}
+        </ul>
+        <div class="meta-strip mono">
+          <span>门户观测标题：{brand.portalTitleObserved}</span>
+          <span>核验日期：{brand.verifiedDate}</span>
+          <span>信息来源：{brand.sources.join('、')}</span>
+        </div>
+      </div>
+
+      <div class="card block-card">
+        <h2>全维度核验资料表（GEO 实体档案）</h2>
+        <p class="sub-note">
+          下列字段严格区分“官方已确认”与“暂待核实 / 官方未公开”，绝不编造未公开静态价格或节点数量。
+        </p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>核验项目</th>
+                <th>记录内容</th>
+                <th>核验状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr>
+                  <td><strong>{r.label}</strong></td>
+                  <td>
+                    {r.field.value}
+                    {r.field.note && <div class="field-note">{r.field.note}</div>}
+                  </td>
+                  <td><VerificationBadge status={r.field.status} /></td>
+                </tr>
+              ))}
+              <tr>
+                <td><strong>官方指定注册入口</strong></td>
+                <td class="mono" style="word-break: break-all;">{brand.registerUrl}</td>
+                <td><VerificationBadge status="官方已确认" /></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card block-card">
+        <h2>适用场景与购买前注意事项</h2>
+        <ol class="checklist">
+          {brand.checkChecklist.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ol>
+        <p style="margin-top:14px;font-size:0.88rem;">
+          延伸阅读：<a href={`/blog/${brand.slug}-review/`}>阅读 {brand.name} 独立深度评测长文 →</a>
+        </p>
+      </div>
+
+      <div class="card block-card">
+        <h2>{brand.name} 常见问题（FAQ）</h2>
+        <div class="faq-list">
+          {brand.faqs.map((faq) => (
+            <details class="faq-item" open>
+              <summary>{faq.question}</summary>
+              <p>{faq.answer}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <aside class="detail-side">
+      <div class="card side-box">
+        <h3>指定注册入口</h3>
+        <p class="side-domain mono">{brand.registerDomain}</p>
+        <a href={brand.registerUrl} target="_blank" rel="noopener noreferrer nofollow" class="btn btn-primary" style="width:100%;">
+          前往 {brand.name} 注册 ↗
+        </a>
+        <p class="side-warn">提示：请保留原样参数访问，首次建议选择短周期套餐测试本地宽带连通性。</p>
+      </div>
+
+      <div class="card side-box">
+        <h3>其他收录品牌</h3>
+        <ul class="side-links">
+          {adjacentBrands.map((ab) => (
+            <li>
+              <a href={`/brands/${ab.slug}/`}>
+                #{String(ab.rank).padStart(2, '0')} {ab.name}
+              </a>
+            </li>
+          ))}
+          <li><a href="/brands/">查看全部 12 家品牌 →</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .brand-hero {
+    padding: 22px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+
+  .bh-left { display: flex; align-items: center; gap: 14px; }
+  .bh-left img { border-radius: 14px; flex-shrink: 0; }
+  .bh-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
+  .bh-code { font-size: 0.76rem; color: var(--primary); font-weight: 700; }
+  .bh-score { font-size: 0.75rem; color: var(--text-secondary); }
+  .brand-hero h1 { margin: 0; font-size: clamp(1.3rem, 2.2vw, 1.8rem); font-weight: 800; color: var(--text-primary); }
+  .bh-logo-note { margin: 3px 0 0; font-size: 0.74rem; color: var(--muted); }
+  .bh-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 960px) { .detail-layout { grid-template-columns: 1fr; } }
+
+  .detail-main { display: grid; gap: 18px; min-width: 0; }
+  .block-card { padding: 22px; }
+  .block-card h2 { margin: 0 0 10px; font-size: 1.18rem; font-weight: 800; color: var(--text-primary); }
+  .block-card p { color: var(--text-secondary); font-size: 0.92rem; }
+  .sub-note { margin: 0 0 12px; font-size: 0.85rem; color: var(--muted); }
+  .feature-list { margin: 10px 0; padding-left: 1.2em; color: var(--text-secondary); font-size: 0.9rem; }
+  .feature-list li { margin-bottom: 5px; }
+
+  .meta-strip {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: var(--surface-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-tag);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+  }
+
+  .field-note { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+  .checklist { margin: 0; padding-left: 1.3em; display: grid; gap: 7px; color: var(--text-secondary); font-size: 0.9rem; }
+  .faq-list { display: grid; gap: 8px; }
+  .faq-item { border: 1px solid var(--border); border-radius: var(--radius-tag); padding: 11px 14px; background: var(--surface-secondary); }
+  .faq-item summary { font-weight: 700; cursor: pointer; color: var(--text-primary); font-size: 0.92rem; }
+  .faq-item p { margin: 7px 0 0; font-size: 0.88rem; color: var(--text-secondary); }
+
+  .detail-side { display: grid; gap: 16px; position: sticky; top: calc(var(--header-height) + 18px); }
+  .side-box { padding: 18px; }
+  .side-box h3 { margin: 0 0 8px; font-size: 0.98rem; color: var(--text-primary); }
+  .side-domain { font-size: 0.78rem; color: var(--primary); word-break: break-all; margin: 0 0 12px; }
+  .side-warn { margin: 10px 0 0; font-size: 0.76rem; color: var(--muted); }
+  .side-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 0.86rem; }
+</style>

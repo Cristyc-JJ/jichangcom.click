@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="jc-route-grad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="55%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer orbital coordinate ring -->
+  <circle cx="32" cy="32" r="24" stroke="#1D4ED8" stroke-width="2" stroke-dasharray="6 4" opacity="0.45"/>
+  <!-- Inner hexagonal topology frame -->
+  <polygon points="32,10 51,21 51,43 32,54 13,43 13,21" stroke="url(#jc-route-grad)" stroke-width="2.5" stroke-linejoin="round" fill="rgba(29,78,216,0.06)"/>
+  <!-- Routed fiber paths -->
+  <path d="M13 21 L32 32 L51 21" stroke="#06B6D4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 32 L32 54" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M19 41 C25 36, 39 36, 45 41" stroke="#10B981" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <!-- Network nodes -->
+  <circle cx="32" cy="10" r="3" fill="#1D4ED8"/>
+  <circle cx="51" cy="21" r="3" fill="#06B6D4"/>
+  <circle cx="13" cy="21" r="3" fill="#06B6D4"/>
+  <circle cx="32" cy="54" r="3" fill="#1D4ED8"/>
+  <circle cx="32" cy="32" r="4.5" fill="#0B111E" stroke="#22D3EE" stroke-width="2.2"/>
+  <circle cx="32" cy="32" r="1.8" fill="#10B981"/>
+</svg>

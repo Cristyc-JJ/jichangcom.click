@@ -1,0 +1,168 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/layout/Breadcrumb.astro';
+import VerificationBadge from '@/components/brand/VerificationBadge.astro';
+import { BRANDS } from '@/data/brands';
+import { SEO_KEYWORDS } from '@/data/seo-keywords';
+
+const seo = SEO_KEYWORDS.find((k) => k.url === '/brands/')!;
+---
+
+<BaseLayout title={seo.title} description={seo.description} canonical="/brands/">
+  <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '品牌档案' }]} />
+  <span class="section-kicker">BRAND DATABASE // 12 ENTITIES</span>
+  <h1 class="page-h1">{seo.h1}</h1>
+  <p class="page-lead">
+    所有页面均从统一数据库（brands.ts）读取资料。支持按品牌名称或门户特征实时筛选，点击任意品牌可查看完整字段核验表、购前检查清单与独立 FAQ。
+  </p>
+
+  <div class="filter-bar card">
+    <input
+      type="search"
+      id="brand-filter-input"
+      class="filter-input"
+      placeholder="输入品牌名称或编号筛选（如：边缘节点、光年梯、EN-01）..."
+      aria-label="筛选机场品牌"
+    />
+    <div class="filter-pills">
+      <button type="button" class="f-pill is-active" data-filter="all">全部 (12)</button>
+      <button type="button" class="f-pill" data-filter="top">重点主推 (1)</button>
+      <button type="button" class="f-pill" data-filter="title-verified">门户标题含品牌名</button>
+    </div>
+  </div>
+
+  <section class="section-block">
+    <div class="brands-grid" id="brands-grid">
+      {BRANDS.map((b) => {
+        const hasBrandTitle =
+          b.portalTitleObserved.includes(b.name) ||
+          b.portalTitleObserved.toLowerCase().includes((b.englishName || '').toLowerCase());
+        return (
+          <article
+            class={`${b.isFeaturedTop ? 'card-featured' : 'card'} brand-card`}
+            data-name={`${b.name} ${b.englishName || ''} ${b.code} ${b.portalTitleObserved}`.toLowerCase()}
+            data-top={b.isFeaturedTop ? '1' : '0'}
+            data-title={hasBrandTitle ? '1' : '0'}
+          >
+            <div class="bc-head">
+              <img src={b.logo} alt={`${b.name} 标识`} width="44" height="44" loading="lazy" />
+              <div>
+                <div class="bc-tags">
+                  <span class="mono bc-code">{b.code}</span>
+                  {b.isFeaturedTop && <span class="badge badge-top">唯一主推</span>}
+                </div>
+                <h2>
+                  <a href={`/brands/${b.slug}/`}>{b.name}{b.englishName ? ` ${b.englishName}` : ''}</a>
+                </h2>
+              </div>
+            </div>
+
+            <p class="bc-summary">{b.summary}</p>
+
+            <dl class="bc-dl">
+              <div>
+                <dt>门户特征</dt>
+                <dd>{b.portalTitleObserved}</dd>
+              </div>
+              <div>
+                <dt>套餐状态</dt>
+                <dd><VerificationBadge status={b.packageSummary.status} /></dd>
+              </div>
+              <div>
+                <dt>核验日期</dt>
+                <dd class="mono">{b.verifiedDate}</dd>
+              </div>
+            </dl>
+
+            <div class="bc-actions">
+              <a href={`/brands/${b.slug}/`} class="btn btn-ghost btn-sm">完整档案</a>
+              <a href={b.registerUrl} target="_blank" rel="noopener noreferrer nofollow" class="btn btn-primary btn-sm">
+                官方入口
+              </a>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-h1 { margin: 4px 0 10px; font-size: clamp(1.5rem, 2.5vw, 2.05rem); font-weight: 800; color: var(--text-primary); }
+  .page-lead { margin: 0 0 18px; max-width: 76ch; color: var(--text-secondary); font-size: 0.95rem; }
+
+  .filter-bar { padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .filter-input { flex: 1 1 240px; padding: 8px 13px; border: 1px solid var(--border-strong); border-radius: var(--radius-btn); font-size: 0.9rem; }
+  .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .f-pill {
+    padding: 6px 13px;
+    border-radius: var(--radius-tag);
+    border: 1px solid var(--border);
+    background: var(--surface-secondary);
+    color: var(--text-secondary);
+    font-size: 0.81rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .f-pill.is-active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .brands-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 960px) { .brands-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .brands-grid { grid-template-columns: 1fr; } }
+
+  .brand-card { padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+  .bc-head { display: flex; align-items: center; gap: 12px; }
+  .bc-head img { border-radius: 10px; flex-shrink: 0; }
+  .bc-tags { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+  .bc-code { font-size: 0.74rem; color: var(--primary); font-weight: 700; }
+  .bc-head h2 { margin: 0; font-size: 1.06rem; }
+  .bc-head h2 a { color: var(--text-primary); }
+  .bc-summary { margin: 0; font-size: 0.84rem; color: var(--text-secondary); line-height: 1.6; }
+
+  .bc-dl {
+    margin: 0;
+    padding: 10px 12px;
+    background: var(--surface-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-tag);
+    display: grid;
+    gap: 6px;
+    font-size: 0.79rem;
+  }
+  .bc-dl > div { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .bc-dl dt { color: var(--muted); }
+  .bc-dl dd { margin: 0; color: var(--text-primary); font-weight: 600; text-align: right; }
+  .bc-actions { display: flex; gap: 8px; }
+</style>
+
+<script>
+  const input = document.getElementById('brand-filter-input') as HTMLInputElement | null;
+  const pills = document.querySelectorAll<HTMLButtonElement>('.f-pill');
+  const cards = document.querySelectorAll<HTMLElement>('#brands-grid .brand-card');
+  let activeFilter = 'all';
+
+  function applyFilter() {
+    const q = (input?.value || '').trim().toLowerCase();
+    cards.forEach((card) => {
+      const name = card.dataset.name || '';
+      const isTop = card.dataset.top === '1';
+      const hasTitle = card.dataset.title === '1';
+      const matchText = !q || name.includes(q);
+      const matchPill =
+        activeFilter === 'all' ||
+        (activeFilter === 'top' && isTop) ||
+        (activeFilter === 'title-verified' && hasTitle);
+      card.style.display = matchText && matchPill ? 'flex' : 'none';
+    });
+  }
+
+  input?.addEventListener('input', applyFilter);
+  pills.forEach((p) => {
+    p.addEventListener('click', () => {
+      pills.forEach((x) => x.classList.remove('is-active'));
+      p.classList.add('is-active');
+      activeFilter = p.dataset.filter || 'all';
+      applyFilter();
+    });
+  });
+</script>
