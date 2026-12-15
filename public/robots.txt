@@ -1,4 +1,14 @@
+User-agent: Bingbot
+Allow: /
+Disallow: /404/
+
+User-agent: Googlebot
+Allow: /
+Disallow: /404/
+
 User-agent: *
 Allow: /
+Disallow: /404/
 
+Sitemap: https://jichangcom.click/sitemap.xml
 Sitemap: https://jichangcom.click/sitemap-index.xml
