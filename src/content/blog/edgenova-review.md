@@ -6,7 +6,7 @@ primaryKeyword: "边缘节点机场评测"
 publishDate: "2026-12-15"
 updatedDate: "2026-12-15"
 verifiedDate: "2026-12-15"
-directAnswer: "边缘节点（EdgeNova）是 jichangcom.click 全站唯一重点主推的机场品牌，透明度评分 76/100。其官方指定注册门户（cristyc.edgenovaaff.cc）返回 HTTP 200 且标题明确标注 edgenova 线路检测；因实时套餐价格与节点清单需登录后可见，未公开静态字段如实标注为暂待核实，建议通过官方入口注册后先选月付验证。"
+directAnswer: "边缘节点（EdgeNova）是 jichangcom.click 全站唯一重点主推的机场品牌，透明度评分 76/100。其官方指定注册门户（vip01 / vip02 / vip03.edgenovaaff.cc）返回 HTTP 200 且标题明确标注 edgenova 线路检测；因实时套餐价格与节点清单需登录后可见，未公开静态字段如实标注为暂待核实，建议通过官方入口注册后先选月付验证。"
 scope: "适用于关注边缘节点（EdgeNova）品牌详情、核验状态与注册通道的用户。"
 limitation: "本站未在未登录状态下获取到静态价格表与节点数量，本文不包含任何未经实测的第三方测速跑分。"
 sources:
@@ -27,7 +27,7 @@ faqs:
 | 核验维度 | 实测观测结果 | 核验状态 |
 | --- | --- | --- |
 | 品牌中英文名称 | 边缘节点 / EdgeNova | 官方已确认 |
-| 指定注册入口 | `https://cristyc.edgenovaaff.cc/#/register?code=WWiIvxL9` | 官方已确认 |
+| 指定注册入口（随机跳转） | `https://vip01.edgenovaaff.cc/#/register?code=WWiIvxL9` / `https://vip02.edgenovaaff.cc/#/register?code=WWiIvxL9` / `https://vip03.edgenovaaff.cc/#/register?code=WWiIvxL9` | 官方已确认 |
 | 门户 HTTP 响应 | HTTP 200 正常可达 | 官方已确认 |
 | 门户页面标题 | `edgenova 线路检测` | 官方已确认 |
 | 静态价格 / 节点数 | 前端动态渲染，需登录控制台查看 | 暂待核实 |

@@ -141,7 +141,13 @@ const adjacentBrands = BRANDS.filter((b) => b.slug !== brand.slug).slice(0, 5);
               ))}
               <tr>
                 <td><strong>官方指定注册入口</strong></td>
-                <td class="mono" style="word-break: break-all;">{brand.registerUrl}</td>
+                <td class="mono" style="word-break: break-all;">
+                  {brand.registerUrls && brand.registerUrls.length > 0 ? (
+                    brand.registerUrls.map((u) => <div>{u}</div>)
+                  ) : (
+                    brand.registerUrl
+                  )}
+                </td>
                 <td><VerificationBadge status="官方已确认" /></td>
               </tr>
             </tbody>

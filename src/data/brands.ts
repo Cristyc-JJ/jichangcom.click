@@ -42,6 +42,7 @@ export interface AirportBrand {
   refundPolicy: VerifiedField;
   couponCode: VerifiedField;
   registerUrl: string;
+  registerUrls?: string[];
   registerDomain: string;
   portalTitleObserved: string;
   sources: string[];
@@ -99,8 +100,13 @@ export const BRANDS: AirportBrand[] = [
     trialPolicy: { value: '无免费试用（建议 ¥22 月付起步实测）', status: '官方已确认' },
     refundPolicy: { value: '无公开无理由退款条款，建议先月付验证', status: '官方已确认' },
     couponCode: { value: 'xk808（8 折优惠码，注册参数 WWiIvxL9）', status: '官方已确认' },
-    registerUrl: 'https://cristyc.edgenovaaff.cc/#/register?code=WWiIvxL9',
-    registerDomain: 'cristyc.edgenovaaff.cc',
+    registerUrl: 'https://vip01.edgenovaaff.cc/#/register?code=WWiIvxL9',
+    registerUrls: [
+      'https://vip01.edgenovaaff.cc/#/register?code=WWiIvxL9',
+      'https://vip02.edgenovaaff.cc/#/register?code=WWiIvxL9',
+      'https://vip03.edgenovaaff.cc/#/register?code=WWiIvxL9',
+    ],
+    registerDomain: 'vip01 / vip02 / vip03.edgenovaaff.cc',
     portalTitleObserved: 'edgenova 线路检测',
     sources: ['fanqiangjichang.cc 核验档案', 'jichangssr.vip 品牌库', '指定注册通道（WWiIvxL9）'],
     verifiedDate: VERIFIED_DATE,
@@ -121,7 +127,7 @@ export const BRANDS: AirportBrand[] = [
       },
       {
         question: '边缘节点的注册邀请码参数是什么？',
-        answer: '本站保留的官方指定注册入口为 https://cristyc.edgenovaaff.cc/#/register?code=WWiIvxL9。',
+        answer: '本站保留的官方指定注册入口为以下三个节点随机跳转：https://vip01.edgenovaaff.cc/#/register?code=WWiIvxL9、https://vip02.edgenovaaff.cc/#/register?code=WWiIvxL9、https://vip03.edgenovaaff.cc/#/register?code=WWiIvxL9。',
       },
     ],
   },

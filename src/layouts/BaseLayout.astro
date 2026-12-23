@@ -95,5 +95,39 @@ const allSchemas = [...baseSchemas, ...extraSchemas];
         <Footer />
       </div>
     </div>
+    <script is:inline>
+      (() => {
+        const EDGENOVA_URLS = [
+          'https://vip01.edgenovaaff.cc/#/register?code=WWiIvxL9',
+          'https://vip02.edgenovaaff.cc/#/register?code=WWiIvxL9',
+          'https://vip03.edgenovaaff.cc/#/register?code=WWiIvxL9',
+        ];
+        const pickRandom = () => EDGENOVA_URLS[Math.floor(Math.random() * EDGENOVA_URLS.length)];
+        const isEdgeNovaLink = (el) => {
+          if (!el || el.tagName !== 'A') return false;
+          const href = el.getAttribute('href') || '';
+          return EDGENOVA_URLS.includes(href);
+        };
+        document.querySelectorAll('a[href]').forEach((a) => {
+          if (isEdgeNovaLink(a)) a.setAttribute('href', pickRandom());
+        });
+        document.addEventListener(
+          'click',
+          (e) => {
+            const target = e.target instanceof Element ? e.target.closest('a[href]') : null;
+            if (isEdgeNovaLink(target)) target.setAttribute('href', pickRandom());
+          },
+          true
+        );
+        document.addEventListener(
+          'auxclick',
+          (e) => {
+            const target = e.target instanceof Element ? e.target.closest('a[href]') : null;
+            if (isEdgeNovaLink(target)) target.setAttribute('href', pickRandom());
+          },
+          true
+        );
+      })();
+    </script>
   </body>
 </html>
